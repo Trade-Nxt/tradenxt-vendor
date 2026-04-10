@@ -3,6 +3,13 @@ import { Toaster } from 'react-hot-toast';
 import { useAuthStore } from './stores/authStore';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
+import OrdersPage from './pages/OrdersPage';
+import OrderDetailPage from './pages/OrderDetailPage';
+import ShipmentsPage from './pages/ShipmentsPage';
+import InvoicesPage from './pages/InvoicesPage';
+import PerformancePage from './pages/PerformancePage';
+import ProfilePage from './pages/ProfilePage';
+import NotificationsPage from './pages/NotificationsPage';
 import DashboardLayout from './components/layout/DashboardLayout';
 
 // Protected Route Component
@@ -69,15 +76,20 @@ function App() {
           }
         />
 
-        {/* Placeholder routes - will be implemented in next phases */}
         <Route
           path="/orders"
           element={
             <ProtectedRoute>
-              <div className="text-center py-12">
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">Orders Page</h2>
-                <p className="text-gray-600">Coming soon in Phase 3</p>
-              </div>
+              <OrdersPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/orders/:id"
+          element={
+            <ProtectedRoute>
+              <OrderDetailPage />
             </ProtectedRoute>
           }
         />
@@ -86,10 +98,7 @@ function App() {
           path="/shipments"
           element={
             <ProtectedRoute>
-              <div className="text-center py-12">
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">Shipments Page</h2>
-                <p className="text-gray-600">Coming soon in Phase 5</p>
-              </div>
+              <ShipmentsPage />
             </ProtectedRoute>
           }
         />
@@ -98,10 +107,7 @@ function App() {
           path="/invoices"
           element={
             <ProtectedRoute>
-              <div className="text-center py-12">
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">Invoices Page</h2>
-                <p className="text-gray-600">Coming soon in Phase 6</p>
-              </div>
+              <InvoicesPage />
             </ProtectedRoute>
           }
         />
@@ -110,10 +116,7 @@ function App() {
           path="/performance"
           element={
             <ProtectedRoute>
-              <div className="text-center py-12">
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">Performance Page</h2>
-                <p className="text-gray-600">Coming soon in Phase 6</p>
-              </div>
+              <PerformancePage />
             </ProtectedRoute>
           }
         />
@@ -122,10 +125,16 @@ function App() {
           path="/profile"
           element={
             <ProtectedRoute>
-              <div className="text-center py-12">
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">Profile Page</h2>
-                <p className="text-gray-600">Coming soon in Phase 4</p>
-              </div>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute>
+              <NotificationsPage />
             </ProtectedRoute>
           }
         />
