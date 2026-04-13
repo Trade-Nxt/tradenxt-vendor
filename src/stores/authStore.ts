@@ -22,19 +22,19 @@ export const useAuthStore = create<AuthState>()(
       login: async (email: string, password: string) => {
         try {
           const response = await api.post('/auth/login', { email, password });
-          const { token, user } = response.data;
+          const { accessToken, user } = response.data;
 
           // Verify user is a vendor
           if (user.role !== 'vendor') {
             throw new Error('Access denied. Vendor credentials required.');
           }
 
-          localStorage.setItem('vendor_token', token);
+          localStorage.setItem('vendor_token', accessToken);
           localStorage.setItem('vendor_user', JSON.stringify(user));
 
           set({
             user,
-            token,
+            token: accessToken,
             isAuthenticated: true,
           });
         } catch (error: any) {

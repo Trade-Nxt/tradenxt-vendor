@@ -41,6 +41,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('vendor_token');
       localStorage.removeItem('vendor_user');
+      localStorage.removeItem('vendor-auth-storage');
       window.location.href = '/login';
     }
     return Promise.reject(error);
