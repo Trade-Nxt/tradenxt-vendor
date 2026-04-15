@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MapPin, FileText, AlertCircle, CheckCircle, Clock } from 'lucide-react';
+import { ArrowLeft, MapPin, FileText, AlertCircle, CheckCircle, Clock, Camera, Upload } from 'lucide-react';
 import orderService from '../services/orderService';
 import type { VendorOrder } from '../types/order';
 import { format } from 'date-fns';
@@ -19,6 +19,8 @@ export default function OrderDetailPage() {
   const [expectedDate, setExpectedDate] = useState('');
   const [acceptNotes, setAcceptNotes] = useState('');
   const [uploadingDoc, setUploadingDoc] = useState(false);
+  const [uploadingProof, setUploadingProof] = useState(false);
+  const [deliveryProofUploaded, setDeliveryProofUploaded] = useState(false);
 
   useEffect(() => {
     fetchOrderDetails();
@@ -29,6 +31,9 @@ export default function OrderDetailPage() {
       setLoading(true);
       const response = await orderService.getOrderById(id!);
       setOrder(response.data);
+      // Check if delivery proof already uploaded
+      const hasPOD = response.data?.documents?.some((d: any) => d.type === 'pod');
+      setDeliveryProofUploaded(!!hasPOD);
     } catch (error: any) {
       toast.error(error.response?.data?.error || 'Failed to fetch order details');
       navigate('/orders');
@@ -85,6 +90,35 @@ export default function OrderDetailPage() {
       toast.error(error.response?.data?.error || 'Failed to reject order');
     } finally {
       setActionLoading(false);
+    }
+  };
+
+  const handleStatusUpdate = async (newStatus: string) => {
+    try {
+      setActionLoading(true);
+      await orderService.updateStatus(id!, newStatus);
+      toast.success(`Order marked as ${newStatus}`);
+      fetchOrderDetails();
+    } catch (error: any) {
+      toast.error(error.response?.data?.error || 'Failed to update status');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleDeliveryProofUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setUploadingProof(true);
+      await orderService.uploadDeliveryProof(id!, file);
+      toast.success('Delivery proof uploaded successfully');
+      setDeliveryProofUploaded(true);
+      fetchOrderDetails();
+    } catch (error: any) {
+      toast.error(error.response?.data?.error || 'Failed to upload delivery proof');
+    } finally {
+      setUploadingProof(false);
     }
   };
 
@@ -157,10 +191,16 @@ export default function OrderDetailPage() {
         >
           <ArrowLeft size={24} className="text-gray-600" />
         </button>
-        <div>
+        <div className="flex-1">
           <h1 className="text-2xl font-bold text-gray-900">{order.vendorOrderNumber}</h1>
-          <p className="text-gray-600">Original Order: {order.orderId.orderNumber}</p>
+          <p className="text-gray-600">Original Order: {order.orderId?.orderNumber}</p>
         </div>
+        {order.orderId?.customerId && (
+          <div className="text-right">
+            <p className="text-xs text-gray-500">Customer</p>
+            <p className="text-sm font-medium text-gray-900">{(order.orderId as any).customerId?.companyName}</p>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -307,7 +347,7 @@ export default function OrderDetailPage() {
               <div className="space-y-3">
                 <p className="text-sm text-gray-600 font-medium">Upload Documents</p>
                 <div className="grid grid-cols-2 gap-3">
-                  {['vendor_invoice', 'delivery_challan', 'pod', 'grn'].map((docType) => (
+                  {['vendor_invoice', 'grn'].map((docType) => (
                     <label key={docType} className="relative">
                       <input
                         type="file"
@@ -393,11 +433,72 @@ export default function OrderDetailPage() {
 
               {order.vendorStatus === 'accepted' && (
                 <button
-                  onClick={() => toast('Mark as packing from order status update')}
-                  className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                  onClick={() => handleStatusUpdate('dispatched')}
+                  disabled={actionLoading}
+                  className="w-full px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium disabled:opacity-50"
                 >
-                  Update Status
+                  {actionLoading ? 'Processing...' : 'Mark as Shipped'}
                 </button>
+              )}
+
+              {order.vendorStatus === 'packing' && (
+                <button
+                  onClick={() => handleStatusUpdate('dispatched')}
+                  disabled={actionLoading}
+                  className="w-full px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium disabled:opacity-50"
+                >
+                  {actionLoading ? 'Processing...' : 'Mark as Shipped'}
+                </button>
+              )}
+
+              {order.vendorStatus === 'dispatched' && (
+                <div className="space-y-3">
+                  {/* Delivery Proof Upload */}
+                  {!deliveryProofUploaded ? (
+                    <div className="p-4 bg-orange-50 rounded-lg border border-orange-200">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Camera size={16} className="text-orange-600" />
+                        <p className="text-sm font-medium text-orange-800">Delivery Proof Required</p>
+                      </div>
+                      <p className="text-xs text-orange-600 mb-3">Upload a photo of delivery proof before marking as delivered</p>
+                      <label className="relative">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleDeliveryProofUpload}
+                          disabled={uploadingProof}
+                          className="hidden"
+                        />
+                        <button
+                          onClick={(e) => (e.currentTarget.parentElement?.querySelector('input') as HTMLInputElement)?.click()}
+                          disabled={uploadingProof}
+                          className="w-full px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors font-medium disabled:opacity-50 flex items-center justify-center gap-2"
+                        >
+                          <Upload size={16} />
+                          {uploadingProof ? 'Uploading...' : 'Upload Delivery Proof'}
+                        </button>
+                      </label>
+                    </div>
+                  ) : (
+                    <div className="p-3 bg-green-50 rounded-lg border border-green-200 flex items-center gap-2">
+                      <CheckCircle size={16} className="text-green-600" />
+                      <p className="text-sm text-green-800 font-medium">Delivery proof uploaded</p>
+                    </div>
+                  )}
+
+                  {/* Mark as Delivered - only enabled after proof upload */}
+                  <button
+                    onClick={() => handleStatusUpdate('delivered')}
+                    disabled={actionLoading || !deliveryProofUploaded}
+                    className={`w-full px-4 py-2 rounded-lg transition-colors font-medium disabled:opacity-50 ${
+                      deliveryProofUploaded
+                        ? 'bg-green-600 text-white hover:bg-green-700'
+                        : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    }`}
+                  >
+                    {actionLoading ? 'Processing...' : 'Mark as Delivered'}
+                  </button>
+                </div>
               )}
             </div>
 

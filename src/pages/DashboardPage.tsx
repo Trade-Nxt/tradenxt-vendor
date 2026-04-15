@@ -1,82 +1,74 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Package, Clock, CheckCircle, TrendingUp, AlertCircle, Truck } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
+import orderService from '../services/orderService';
+import type { DashboardStats } from '../types/order';
+import toast from 'react-hot-toast';
 
 export default function DashboardPage() {
   const user = useAuthStore((state) => state.user);
-  const [stats, setStats] = useState({
-    totalOrders: 0,
-    pendingOrders: 0,
-    inProgressOrders: 0,
-    completedOrders: 0,
-    onTimeDeliveryRate: 0,
-    averageRating: 0,
-  });
+  const navigate = useNavigate();
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [recentOrders, setRecentOrders] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // TODO: Fetch real stats from API
-    setStats({
-      totalOrders: 156,
-      pendingOrders: 8,
-      inProgressOrders: 12,
-      completedOrders: 136,
-      onTimeDeliveryRate: 94.5,
-      averageRating: 4.7,
-    });
+    fetchDashboardData();
   }, []);
 
+  const fetchDashboardData = async () => {
+    try {
+      setLoading(true);
+      const [statsRes, ordersRes] = await Promise.allSettled([
+        orderService.getDashboardStats(),
+        orderService.getOrders({ limit: 5 })
+      ]);
+      if (statsRes.status === 'fulfilled') setStats(statsRes.value.data);
+      if (ordersRes.status === 'fulfilled') setRecentOrders(ordersRes.value.data || []);
+    } catch (error: any) {
+      console.error('Dashboard load error:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getCount = (statusCounts: any[], status: string) => {
+    return statusCounts?.find((s: any) => s._id === status)?.count || 0;
+  };
+
+  const totalOrders = stats?.orderStats?.statusCounts?.reduce((sum: number, s: any) => sum + s.count, 0) || 0;
+  const pendingOrders = stats ? getCount(stats.orderStats.statusCounts, 'pending') + getCount(stats.orderStats.statusCounts, 'acknowledged') : 0;
+  const inProgressOrders = stats ? getCount(stats.orderStats.statusCounts, 'accepted') + getCount(stats.orderStats.statusCounts, 'packing') + getCount(stats.orderStats.statusCounts, 'dispatched') : 0;
+  const completedOrders = stats ? getCount(stats.orderStats.statusCounts, 'delivered') : 0;
+
   const statCards = [
-    {
-      title: 'Total Orders',
-      value: stats.totalOrders,
-      icon: Package,
-      color: 'bg-blue-500',
-      textColor: 'text-blue-600',
-      bgColor: 'bg-blue-50',
-    },
-    {
-      title: 'Pending Action',
-      value: stats.pendingOrders,
-      icon: Clock,
-      color: 'bg-yellow',
-      textColor: 'text-yellow-dark',
-      bgColor: 'bg-yellow-50',
-      urgent: true,
-    },
-    {
-      title: 'In Progress',
-      value: stats.inProgressOrders,
-      icon: Truck,
-      color: 'bg-purple-500',
-      textColor: 'text-purple-600',
-      bgColor: 'bg-purple-50',
-    },
-    {
-      title: 'Completed',
-      value: stats.completedOrders,
-      icon: CheckCircle,
-      color: 'bg-green-500',
-      textColor: 'text-green-600',
-      bgColor: 'bg-green-50',
-    },
+    { title: 'Total Orders', value: totalOrders, icon: Package, textColor: 'text-blue-600', bgColor: 'bg-blue-50' },
+    { title: 'Pending Action', value: pendingOrders, icon: Clock, textColor: 'text-yellow-600', bgColor: 'bg-yellow-50', urgent: true },
+    { title: 'In Progress', value: inProgressOrders, icon: Truck, textColor: 'text-purple-600', bgColor: 'bg-purple-50' },
+    { title: 'Completed', value: completedOrders, icon: CheckCircle, textColor: 'text-green-600', bgColor: 'bg-green-50' },
   ];
 
-  const performanceCards = [
-    {
-      title: 'On-Time Delivery',
-      value: `${stats.onTimeDeliveryRate}%`,
-      icon: TrendingUp,
-      color: 'text-green-600',
-      bgColor: 'bg-green-50',
-    },
-    {
-      title: 'Average Rating',
-      value: `${stats.averageRating}/5.0`,
-      icon: TrendingUp,
-      color: 'text-yellow-dark',
-      bgColor: 'bg-yellow-50',
-    },
-  ];
+  const getStatusBadge = (status: string) => {
+    const styles: Record<string, string> = {
+      pending: 'bg-yellow-100 text-yellow-800',
+      acknowledged: 'bg-blue-100 text-blue-800',
+      accepted: 'bg-green-100 text-green-800',
+      packing: 'bg-purple-100 text-purple-800',
+      dispatched: 'bg-indigo-100 text-indigo-800',
+      delivered: 'bg-green-100 text-green-800',
+      rejected: 'bg-red-100 text-red-800',
+    };
+    return styles[status] || 'bg-gray-100 text-gray-800';
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -106,8 +98,8 @@ export default function DashboardPage() {
                 <stat.icon className={`w-8 h-8 ${stat.textColor}`} />
               </div>
             </div>
-            {stat.urgent && (
-              <div className="mt-4 flex items-center gap-2 text-sm text-yellow-dark font-medium">
+            {stat.urgent && pendingOrders > 0 && (
+              <div className="mt-4 flex items-center gap-2 text-sm text-yellow-600 font-medium">
                 <AlertCircle className="w-4 h-4" />
                 Requires immediate attention
               </div>
@@ -118,57 +110,87 @@ export default function DashboardPage() {
 
       {/* Performance Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {performanceCards.map((metric, index) => (
-          <div key={index} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600 mb-1">{metric.title}</p>
-                <p className="text-4xl font-bold text-gray-900">{metric.value}</p>
-              </div>
-              <div className={`${metric.bgColor} p-4 rounded-xl`}>
-                <metric.icon className={`w-8 h-8 ${metric.color}`} />
-              </div>
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-gray-600 mb-1">On-Time Delivery</p>
+              <p className="text-4xl font-bold text-gray-900">{stats?.performance?.onTimeDeliveryRate?.toFixed(1) || 0}%</p>
+            </div>
+            <div className="bg-green-50 p-4 rounded-xl">
+              <TrendingUp className="w-8 h-8 text-green-600" />
             </div>
           </div>
-        ))}
+        </div>
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-gray-600 mb-1">Average Rating</p>
+              <p className="text-4xl font-bold text-gray-900">{stats?.performance?.averageRating?.toFixed(1) || 0}/5.0</p>
+            </div>
+            <div className="bg-yellow-50 p-4 rounded-xl">
+              <TrendingUp className="w-8 h-8 text-yellow-600" />
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Quick Actions */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
         <h2 className="text-xl font-bold text-gray-900 mb-4">Quick Actions</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <button className="px-4 py-4 bg-yellow-500 text-black rounded-lg font-medium hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 transition-all duration-200 text-left flex items-center gap-3">
+          <button
+            onClick={() => navigate('/orders')}
+            className="px-4 py-4 bg-yellow-500 text-black rounded-lg font-medium hover:bg-yellow-600 transition-all duration-200 text-left flex items-center gap-3"
+          >
             <Package className="w-5 h-5" />
             <span>View Pending Orders</span>
           </button>
-          <button className="px-4 py-4 bg-gray-900 text-white rounded-lg font-medium hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-700 focus:ring-offset-2 transition-all duration-200 text-left flex items-center gap-3">
+          <button
+            onClick={() => navigate('/shipments')}
+            className="px-4 py-4 bg-gray-900 text-white rounded-lg font-medium hover:bg-gray-800 transition-all duration-200 text-left flex items-center gap-3"
+          >
             <Truck className="w-5 h-5" />
             <span>Update Shipment</span>
           </button>
-          <button className="px-4 py-4 border-2 border-yellow-500 text-yellow-600 rounded-lg font-medium hover:bg-yellow-500 hover:text-black focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 transition-all duration-200 text-left flex items-center gap-3">
+          <button
+            onClick={() => navigate('/performance')}
+            className="px-4 py-4 border-2 border-yellow-500 text-yellow-600 rounded-lg font-medium hover:bg-yellow-500 hover:text-black transition-all duration-200 text-left flex items-center gap-3"
+          >
             <TrendingUp className="w-5 h-5" />
             <span>View Performance</span>
           </button>
         </div>
       </div>
 
-      {/* Recent Activity */}
+      {/* Recent Orders */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">Recent Activity</h2>
-        <div className="space-y-4">
-          {[1, 2, 3].map((item) => (
-            <div key={item} className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
-              <div className="w-10 h-10 bg-yellow rounded-full flex items-center justify-center">
-                <Package className="w-5 h-5 text-black" />
+        <h2 className="text-xl font-bold text-gray-900 mb-4">Recent Orders</h2>
+        {recentOrders.length === 0 ? (
+          <p className="text-gray-500 text-center py-8">No orders yet</p>
+        ) : (
+          <div className="space-y-3">
+            {recentOrders.map((order: any) => (
+              <div
+                key={order._id}
+                onClick={() => navigate(`/orders/${order._id}`)}
+                className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors"
+              >
+                <div className="w-10 h-10 bg-yellow-400 rounded-full flex items-center justify-center">
+                  <Package className="w-5 h-5 text-black" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-medium text-gray-900">{order.vendorOrderNumber}</p>
+                  <p className="text-sm text-gray-600">
+                    {order.orderId?.orderNumber} • {order.items?.length || 0} items • ₹{order.totalAmount?.toLocaleString()}
+                  </p>
+                </div>
+                <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(order.vendorStatus)}`}>
+                  {order.vendorStatus?.replace('_', ' ').toUpperCase()}
+                </span>
               </div>
-              <div className="flex-1">
-                <p className="font-medium text-gray-900">Order #ORD-2024-{1000 + item} accepted</p>
-                <p className="text-sm text-gray-600">2 hours ago</p>
-              </div>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Completed</span>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

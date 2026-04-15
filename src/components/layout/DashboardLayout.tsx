@@ -10,7 +10,8 @@ import {
   LogOut,
   Menu,
   X,
-  Truck
+  Truck,
+  IndianRupee
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import toast from 'react-hot-toast';
@@ -30,6 +31,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: 'Orders', href: '/orders', icon: Package },
     { name: 'Shipments', href: '/shipments', icon: Truck },
     { name: 'Invoices', href: '/invoices', icon: FileText },
+    { name: 'Payments', href: '/payments', icon: IndianRupee },
     { name: 'Performance', href: '/performance', icon: TrendingUp },
     { name: 'Profile', href: '/profile', icon: User },
   ];

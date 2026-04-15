@@ -76,6 +76,18 @@ const orderService = {
   },
 
   /**
+   * Upload delivery proof image
+   */
+  uploadDeliveryProof: async (id: string, file: File) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    const response = await api.post(`/vendor/orders/${id}/delivery-proof`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return response.data;
+  },
+
+  /**
    * Get dashboard statistics
    */
   getDashboardStats: async () => {

@@ -195,10 +195,14 @@ export default function OrdersPage() {
                     {getSLABadge(order.slaStatus)}
                   </div>
                   
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-4">
                     <div>
                       <p className="text-xs text-gray-500">Original Order</p>
-                      <p className="text-sm font-medium text-gray-900">{order.orderId.orderNumber}</p>
+                      <p className="text-sm font-medium text-gray-900">{order.orderId?.orderNumber}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500">Customer</p>
+                      <p className="text-sm font-medium text-gray-900">{(order as any).orderId?.customerId?.companyName || '-'}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Items</p>
