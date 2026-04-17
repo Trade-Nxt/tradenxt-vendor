@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-
-import { Search, FileText, Download, Eye, Calendar, CheckCircle, Clock, AlertCircle, IndianRupee } from 'lucide-react';
+import { Search, FileText, Download, Eye, Calendar, DollarSign, CheckCircle, Clock, AlertCircle, IndianRupee, Plus, X, ChevronDown, ChevronUp } from 'lucide-react';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import invoiceService from '../services/invoiceService';
+import orderService from '../services/orderService';
+import vendorInvoiceService from '../services/vendorInvoiceService';
 
 interface Invoice {
   _id: string;
@@ -36,6 +37,16 @@ export default function InvoicesPage() {
   const [activeTab, setActiveTab] = useState('all');
   const [search, setSearch] = useState('');
 
+  // Create invoice section state
+  const [showCreateSection, setShowCreateSection] = useState(false);
+  const [eligibleOrders, setEligibleOrders] = useState<any[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [orderSearch, setOrderSearch] = useState('');
+  const [selectedOrder, setSelectedOrder] = useState<any>(null);
+  const [paymentTerms, setPaymentTerms] = useState('Net 30');
+  const [notes, setNotes] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
   useEffect(() => {
     fetchInvoices();
   }, [activeTab, search]);
@@ -43,15 +54,19 @@ export default function InvoicesPage() {
   const fetchInvoices = async () => {
     try {
       setLoading(true);
-      
       const filters: any = {};
-      if (activeTab !== 'all') {
-        filters.status = activeTab;
-      }
-      
+      if (activeTab !== 'all') filters.status = activeTab;
+
       const response = await invoiceService.getInvoices(filters);
-      setInvoices(response.data || []);
-      
+      const raw: any[] = response.data || [];
+      const normalized = raw.map(inv => ({
+        ...inv,
+        issueDate:   inv.issueDate   || inv.invoiceDate  || inv.createdAt,
+        taxAmount:   inv.taxAmount   ?? inv.totals?.gstTotal ?? 0,
+        totalAmount: inv.totalAmount ?? inv.totals?.grandTotal ?? inv.amount ?? 0,
+        vendorOrderId: inv.vendorOrderId || { vendorOrderNumber: inv.orderId?.orderNumber || 'N/A', _id: null },
+      }));
+      setInvoices(normalized);
     } catch (error: any) {
       toast.error(error.response?.data?.error || 'Failed to fetch invoices');
       setInvoices([]);
@@ -60,18 +75,63 @@ export default function InvoicesPage() {
     }
   };
 
+  const fetchEligibleOrders = async () => {
+    try {
+      setOrdersLoading(true);
+      const [dispatched, delivered] = await Promise.all([
+        orderService.getOrders({ status: 'dispatched' }),
+        orderService.getOrders({ status: 'delivered' }),
+      ]);
+      setEligibleOrders([...(dispatched.data || []), ...(delivered.data || [])]);
+    } catch {
+      toast.error('Failed to load orders');
+    } finally {
+      setOrdersLoading(false);
+    }
+  };
+
+  const handleToggleCreate = () => {
+    const next = !showCreateSection;
+    setShowCreateSection(next);
+    if (next && eligibleOrders.length === 0) fetchEligibleOrders();
+  };
+
+  const handleCreateInvoice = async () => {
+    if (!selectedOrder) { toast.error('Please select an order'); return; }
+    setSubmitting(true);
+    try {
+      await vendorInvoiceService.createInvoice(selectedOrder._id, { paymentTerms, notes });
+      toast.success('Invoice created and sent to dashboard!');
+      setShowCreateSection(false);
+      setSelectedOrder(null);
+      setNotes('');
+      setOrderSearch('');
+      fetchInvoices();
+    } catch (error: any) {
+      const msg = error.response?.data?.error || 'Failed to create invoice';
+      if (error.response?.status === 400 && error.response?.data?.invoiceId) {
+        toast.error('Invoice already exists for this order');
+      } else {
+        toast.error(msg);
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const filteredOrders = orderSearch.trim()
+    ? eligibleOrders.filter(o =>
+        o.vendorOrderNumber?.toLowerCase().includes(orderSearch.toLowerCase()) ||
+        o.orderId?.orderNumber?.toLowerCase().includes(orderSearch.toLowerCase())
+      )
+    : eligibleOrders;
+
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'paid':
-        return <CheckCircle className="text-green-600" size={20} />;
-      case 'sent':
-        return <Clock className="text-blue-600" size={20} />;
-      case 'overdue':
-        return <AlertCircle className="text-red-600" size={20} />;
-      case 'draft':
-        return <FileText className="text-gray-600" size={20} />;
-      default:
-        return <FileText className="text-gray-600" size={20} />;
+      case 'paid': return <CheckCircle className="text-green-600" size={20} />;
+      case 'sent': return <Clock className="text-blue-600" size={20} />;
+      case 'overdue': return <AlertCircle className="text-red-600" size={20} />;
+      default: return <FileText className="text-gray-600" size={20} />;
     }
   };
 
@@ -86,14 +146,14 @@ export default function InvoicesPage() {
     return colors[status] || 'bg-gray-100 text-gray-800';
   };
 
-  const filteredInvoices = activeTab === 'all' 
-    ? invoices 
+  const filteredInvoices = activeTab === 'all'
+    ? invoices
     : invoices.filter(inv => inv.status === activeTab);
 
   const searchedInvoices = search
     ? filteredInvoices.filter(inv =>
-        inv.invoiceNumber.toLowerCase().includes(search.toLowerCase()) ||
-        inv.vendorOrderId.vendorOrderNumber.toLowerCase().includes(search.toLowerCase())
+        inv.invoiceNumber?.toLowerCase().includes(search.toLowerCase()) ||
+        inv.vendorOrderId?.vendorOrderNumber?.toLowerCase().includes(search.toLowerCase())
       )
     : filteredInvoices;
 
@@ -112,13 +172,162 @@ export default function InvoicesPage() {
   return (
     <div className="p-6">
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <FileText size={28} />
-          Invoices
-        </h1>
-        <p className="text-gray-600 mt-1">Manage your invoices and payments</p>
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+            <FileText size={28} />
+            Invoices
+          </h1>
+          <p className="text-gray-600 mt-1">Manage your invoices and payments</p>
+        </div>
+        <button
+          onClick={handleToggleCreate}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors font-medium text-sm ${
+            showCreateSection
+              ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+              : 'bg-yellow-500 text-black hover:bg-yellow-600'
+          }`}
+        >
+          {showCreateSection ? <ChevronUp size={18} /> : <Plus size={18} />}
+          {showCreateSection ? 'Hide' : 'Create Invoice'}
+        </button>
       </div>
+
+      {/* ── CREATE INVOICE SECTION (collapsible) ── */}
+      {showCreateSection && (
+        <div className="mb-6 bg-white rounded-lg shadow border border-yellow-200">
+          <div className="p-4 border-b border-gray-100 bg-yellow-50 rounded-t-lg">
+            <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+              <FileText size={20} />
+              Create Invoice
+            </h2>
+            <p className="text-sm text-gray-600 mt-0.5">Select a dispatched or delivered order to invoice</p>
+          </div>
+
+          <div className="p-4">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              {/* Order Selection */}
+              <div className="lg:col-span-2">
+                <div className="relative mb-3">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                  <input
+                    type="text"
+                    placeholder="Search by order number..."
+                    value={orderSearch}
+                    onChange={e => setOrderSearch(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent text-sm"
+                  />
+                </div>
+
+                {ordersLoading ? (
+                  <div className="text-center py-6">
+                    <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-yellow-500" />
+                    <p className="mt-2 text-sm text-gray-500">Loading orders...</p>
+                  </div>
+                ) : filteredOrders.length === 0 ? (
+                  <div className="text-center py-6">
+                    <AlertCircle size={28} className="mx-auto text-gray-300 mb-2" />
+                    <p className="text-gray-500 text-sm">
+                      {eligibleOrders.length === 0
+                        ? 'No dispatched or delivered orders available for invoicing.'
+                        : 'No orders match your search.'}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2 max-h-64 overflow-y-auto">
+                    {filteredOrders.map(order => {
+                      const isSelected = selectedOrder?._id === order._id;
+                      return (
+                        <div
+                          key={order._id}
+                          onClick={() => setSelectedOrder(isSelected ? null : order)}
+                          className={`flex items-center justify-between p-3 rounded-lg border-2 cursor-pointer transition-all ${
+                            isSelected
+                              ? 'border-yellow-500 bg-yellow-50'
+                              : 'border-gray-200 hover:border-gray-300 bg-white'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 ${
+                              isSelected ? 'border-yellow-500 bg-yellow-500' : 'border-gray-300'
+                            }`}>
+                              {isSelected && <div className="w-2 h-2 bg-white rounded-full m-auto mt-0.5" />}
+                            </div>
+                            <div>
+                              <p className="font-semibold text-gray-900 text-sm">{order.vendorOrderNumber}</p>
+                              <p className="text-xs text-gray-500">
+                                {order.orderId?.orderNumber} · {order.items?.length || 0} items · ₹{order.totalAmount?.toLocaleString()}
+                              </p>
+                            </div>
+                          </div>
+                          <span className={`text-xs font-medium px-2 py-1 rounded-full ${
+                            order.vendorStatus === 'delivered'
+                              ? 'bg-green-100 text-green-800'
+                              : 'bg-indigo-100 text-indigo-800'
+                          }`}>
+                            {order.vendorStatus?.toUpperCase()}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Invoice Details */}
+              <div>
+                {selectedOrder ? (
+                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-3">
+                    <p className="text-xs text-yellow-700 font-semibold uppercase tracking-wide mb-1">Selected Order</p>
+                    <p className="font-bold text-gray-900 text-sm">{selectedOrder.vendorOrderNumber}</p>
+                    <p className="text-xs text-gray-600">{selectedOrder.items?.length || 0} items</p>
+                    <p className="text-sm font-semibold text-gray-900 mt-1">₹{selectedOrder.totalAmount?.toLocaleString()}</p>
+                  </div>
+                ) : (
+                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-3 text-center">
+                    <p className="text-xs text-gray-400">No order selected</p>
+                  </div>
+                )}
+
+                <div className="mb-3">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Payment Terms</label>
+                  <select
+                    value={paymentTerms}
+                    onChange={e => setPaymentTerms(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent text-sm"
+                  >
+                    {['Net 15', 'Net 30', 'Net 45', 'Net 60'].map(t => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="mb-3">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Notes <span className="text-gray-400 font-normal">(optional)</span>
+                  </label>
+                  <textarea
+                    value={notes}
+                    onChange={e => setNotes(e.target.value)}
+                    rows={2}
+                    placeholder="Add any notes for the admin..."
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent text-sm resize-none"
+                  />
+                </div>
+
+                <button
+                  onClick={handleCreateInvoice}
+                  disabled={!selectedOrder || submitting}
+                  className="w-full px-4 py-2.5 bg-yellow-500 text-black rounded-lg hover:bg-yellow-600 transition-colors font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm"
+                >
+                  <FileText size={16} />
+                  {submitting ? 'Creating...' : 'Create & Send Invoice'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -203,7 +412,7 @@ export default function InvoicesPage() {
           <FileText size={48} className="mx-auto text-gray-400 mb-4" />
           <h3 className="text-lg font-medium text-gray-900 mb-2">No invoices found</h3>
           <p className="text-gray-600">
-            {invoices.length === 0 
+            {invoices.length === 0
               ? 'Invoices will appear here once orders are completed.'
               : 'There are no invoices matching your filters.'}
           </p>
@@ -225,6 +434,11 @@ export default function InvoicesPage() {
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(invoice.status)}`}>
                       {invoice.status.toUpperCase()}
                     </span>
+                    {(invoice as any).isVendorInvoice && (
+                      <span className="px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                        Vendor Invoice
+                      </span>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
@@ -254,7 +468,6 @@ export default function InvoicesPage() {
                     </div>
                   </div>
 
-                  {/* Dates */}
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4 pt-4 border-t border-gray-200">
                     <div className="flex items-center gap-2 text-sm">
                       <Calendar size={16} className="text-gray-400" />
@@ -289,7 +502,6 @@ export default function InvoicesPage() {
                     )}
                   </div>
 
-                  {/* Payment Terms */}
                   <div className="mt-4 text-sm text-gray-600">
                     <span className="font-medium">Payment Terms:</span> {invoice.paymentTerms}
                   </div>

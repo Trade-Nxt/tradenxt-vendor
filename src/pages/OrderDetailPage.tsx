@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MapPin, FileText, AlertCircle, CheckCircle, Clock, Camera, Upload } from 'lucide-react';
+import { ArrowLeft, MapPin, FileText, AlertCircle, CheckCircle, Clock, Camera, Upload, FileCheck } from 'lucide-react';
 import orderService from '../services/orderService';
 import type { VendorOrder } from '../types/order';
 import { format } from 'date-fns';
@@ -376,6 +376,15 @@ export default function OrderDetailPage() {
         <div className="lg:col-span-1">
           <div className="bg-white rounded-lg shadow p-6 sticky top-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Actions</h3>
+
+            {/* View Purchase Order — always visible */}
+            <button
+              onClick={() => navigate(`/purchase-order/${id}`)}
+              className="w-full px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors font-medium flex items-center justify-center gap-2 mb-4"
+            >
+              <FileCheck size={16} />
+              View Purchase Order
+            </button>
 
             {/* SLA Info */}
             <div className="mb-6 p-4 bg-yellow-50 rounded-lg border border-yellow-200">

@@ -1,7 +1,24 @@
-import { useState, useEffect } from 'react';
-import { Building2, Mail, MapPin, FileText, Edit2, Save, X } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Building2, Mail, Phone, MapPin, FileText, Edit2, Save, X, User, UserPlus } from 'lucide-react';
 import orderService from '../services/orderService';
+import api from '../services/api';
 import toast from 'react-hot-toast';
+
+interface ContactPerson {
+  name: string;
+  email: string;
+  phone: string;
+  designation: string;
+}
+
+interface AddressBlock {
+  addressLine1: string;
+  city: string;
+  state: string;
+  pincode: string;
+  landmark?: string;
+  country: string;
+}
 
 interface VendorProfile {
   _id: string;
@@ -9,20 +26,10 @@ interface VendorProfile {
   companyName: string;
   gstin: string;
   pan: string;
-  contactPerson: {
-    name: string;
-    email: string;
-    phone: string;
-    designation: string;
-  };
-  address: {
-    addressLine1: string;
-    addressLine2?: string;
-    city: string;
-    state: string;
-    pincode: string;
-    country: string;
-  };
+  contactPerson: ContactPerson;
+  secondaryContact?: ContactPerson;
+  address: AddressBlock;
+  warehouseAddress?: AddressBlock;
   bankDetails: {
     accountName: string;
     accountNumber: string;
@@ -36,12 +43,7 @@ interface VendorProfile {
   serviceablePincodes: string[];
   leadTimeDays: number;
   paymentTerms: string;
-  documents: Array<{
-    type: string;
-    fileName: string;
-    filePath: string;
-    uploadedAt: string;
-  }>;
+  documents: Array<{ type: string; fileName: string; filePath: string; uploadedAt: string }>;
   performance: {
     totalOrders: number;
     completedOrders: number;
@@ -51,22 +53,50 @@ interface VendorProfile {
   };
 }
 
+const emptyContact: ContactPerson = { name: '', email: '', phone: '', designation: '' };
+const emptyAddress: AddressBlock = { addressLine1: '', city: '', state: '', pincode: '', landmark: '', country: 'India' };
+
+function ContactField({ label, value, editing, onChange }: {
+  label: string; value: string; editing: boolean;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div>
+      <label className="block text-sm text-gray-600 mb-1">{label}</label>
+      {editing ? (
+        <input
+          type="text"
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+        />
+      ) : (
+        <p className="text-gray-900 font-medium">{value || <span className="text-gray-400 italic">Not set</span>}</p>
+      )}
+    </div>
+  );
+}
+
 export default function ProfilePage() {
   const [profile, setProfile] = useState<VendorProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
-  const [_editData, setEditData] = useState<Partial<VendorProfile>>({});
+  const [primaryContact, setPrimaryContact] = useState<ContactPerson>(emptyContact);
+  const [secondaryContact, setSecondaryContact] = useState<ContactPerson>(emptyContact);
+  const [warehouseAddress, setWarehouseAddress] = useState<AddressBlock>(emptyAddress);
+  const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    fetchProfile();
-  }, []);
+  useEffect(() => { fetchProfile(); }, []);
 
   const fetchProfile = async () => {
     try {
       setLoading(true);
       const response = await orderService.getProfile();
-      setProfile(response.data);
-      setEditData(response.data);
+      const data = response.data;
+      setProfile(data);
+      setPrimaryContact(data.contactPerson || emptyContact);
+      setSecondaryContact(data.secondaryContact || emptyContact);
+      setWarehouseAddress(data.warehouseAddress || emptyAddress);
     } catch (error: any) {
       toast.error(error.response?.data?.error || 'Failed to fetch profile');
     } finally {
@@ -74,14 +104,29 @@ export default function ProfilePage() {
     }
   };
 
+  const handleCancel = () => {
+    if (!profile) return;
+    setPrimaryContact(profile.contactPerson || emptyContact);
+    setSecondaryContact(profile.secondaryContact || emptyContact);
+    setWarehouseAddress(profile.warehouseAddress || emptyAddress);
+    setIsEditing(false);
+  };
+
   const handleSave = async () => {
+    setSaving(true);
     try {
-      // TODO: Implement profile update API
-      toast.success('Profile updated successfully');
+      await api.patch('/vendor/profile', {
+        contactPerson: primaryContact,
+        secondaryContact,
+        warehouseAddress,
+      });
+      toast.success('Contact information updated successfully');
       setIsEditing(false);
       fetchProfile();
     } catch (error: any) {
       toast.error(error.response?.data?.error || 'Failed to update profile');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -115,20 +160,10 @@ export default function ProfilePage() {
           <p className="text-gray-600 mt-1">Manage your vendor information</p>
         </div>
         <button
-          onClick={() => setIsEditing(!isEditing)}
+          onClick={() => isEditing ? handleCancel() : setIsEditing(true)}
           className="flex items-center gap-2 px-4 py-2 bg-yellow-500 text-black rounded-lg hover:bg-yellow-600 transition-colors font-medium"
         >
-          {isEditing ? (
-            <>
-              <X size={20} />
-              Cancel
-            </>
-          ) : (
-            <>
-              <Edit2 size={20} />
-              Edit Profile
-            </>
-          )}
+          {isEditing ? <><X size={20} />Cancel</> : <><Edit2 size={20} />Edit Profile</>}
         </button>
       </div>
 
@@ -164,65 +199,164 @@ export default function ProfilePage() {
 
           {/* Contact Information */}
           <div className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <Mail size={20} />
-              Contact Information
-            </h2>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                <Mail size={20} />
+                Contact Information
+              </h2>
+              {isEditing && (
+                <button
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium text-sm disabled:opacity-50"
+                >
+                  <Save size={16} />
+                  {saving ? 'Saving…' : 'Save Changes'}
+                </button>
+              )}
+            </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm text-gray-600 mb-1">Contact Person</label>
-                <p className="text-gray-900 font-medium">{profile.contactPerson.name}</p>
+            {/* Primary Contact */}
+            <div className="mb-6">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-6 h-6 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0">
+                  <User size={13} className="text-yellow-700" />
+                </div>
+                <h3 className="text-sm font-semibold text-gray-800 uppercase tracking-wide">Primary Contact</h3>
+                <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full font-medium">Required</span>
               </div>
-              <div>
-                <label className="block text-sm text-gray-600 mb-1">Designation</label>
-                <p className="text-gray-900 font-medium">{profile.contactPerson.designation}</p>
+              <div className="grid grid-cols-2 gap-4 pl-8">
+                <ContactField label="Name" value={primaryContact.name} editing={isEditing}
+                  onChange={v => setPrimaryContact(p => ({ ...p, name: v }))} />
+                <ContactField label="Designation" value={primaryContact.designation} editing={isEditing}
+                  onChange={v => setPrimaryContact(p => ({ ...p, designation: v }))} />
+                <ContactField label="Email" value={primaryContact.email} editing={isEditing}
+                  onChange={v => setPrimaryContact(p => ({ ...p, email: v }))} />
+                <ContactField label="Phone" value={primaryContact.phone} editing={isEditing}
+                  onChange={v => setPrimaryContact(p => ({ ...p, phone: v }))} />
               </div>
-              <div>
-                <label className="block text-sm text-gray-600 mb-1">Email</label>
-                <p className="text-gray-900 font-medium">{profile.contactPerson.email}</p>
+            </div>
+
+            <div className="border-t border-gray-100 pt-5">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                  <UserPlus size={13} className="text-blue-700" />
+                </div>
+                <h3 className="text-sm font-semibold text-gray-800 uppercase tracking-wide">Secondary Contact</h3>
+                <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full font-medium">Optional</span>
               </div>
-              <div>
-                <label className="block text-sm text-gray-600 mb-1">Phone</label>
-                <p className="text-gray-900 font-medium">{profile.contactPerson.phone}</p>
+              <div className="grid grid-cols-2 gap-4 pl-8">
+                <ContactField label="Name" value={secondaryContact.name} editing={isEditing}
+                  onChange={v => setSecondaryContact(p => ({ ...p, name: v }))} />
+                <ContactField label="Designation" value={secondaryContact.designation} editing={isEditing}
+                  onChange={v => setSecondaryContact(p => ({ ...p, designation: v }))} />
+                <ContactField label="Email" value={secondaryContact.email} editing={isEditing}
+                  onChange={v => setSecondaryContact(p => ({ ...p, email: v }))} />
+                <ContactField label="Phone" value={secondaryContact.phone} editing={isEditing}
+                  onChange={v => setSecondaryContact(p => ({ ...p, phone: v }))} />
               </div>
             </div>
           </div>
 
           {/* Address */}
           <div className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <MapPin size={20} />
-              Address
-            </h2>
-
-            <div className="space-y-3">
-              <div>
-                <label className="block text-sm text-gray-600 mb-1">Address Line 1</label>
-                <p className="text-gray-900 font-medium">{profile.address.addressLine1}</p>
-              </div>
-              {profile.address.addressLine2 && (
-                <div>
-                  <label className="block text-sm text-gray-600 mb-1">Address Line 2</label>
-                  <p className="text-gray-900 font-medium">{profile.address.addressLine2}</p>
-                </div>
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                <MapPin size={20} />
+                Address
+              </h2>
+              {isEditing && (
+                <button
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium text-sm disabled:opacity-50"
+                >
+                  <Save size={16} />
+                  {saving ? 'Saving…' : 'Save Changes'}
+                </button>
               )}
-              <div className="grid grid-cols-2 gap-4">
+            </div>
+
+            {/* Registered Address */}
+            <div className="mb-6">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-6 h-6 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Building2 size={13} className="text-yellow-700" />
+                </div>
+                <h3 className="text-sm font-semibold text-gray-800 uppercase tracking-wide">Registered Address</h3>
+                <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full font-medium">Required</span>
+              </div>
+              <div className="grid grid-cols-2 gap-4 pl-8">
+                <div className="col-span-2">
+                  <label className="block text-sm text-gray-600 mb-1">Address</label>
+                  <p className="text-gray-900 font-medium">{profile.address.addressLine1 || <span className="text-gray-400 italic">Not set</span>}</p>
+                </div>
                 <div>
                   <label className="block text-sm text-gray-600 mb-1">City</label>
-                  <p className="text-gray-900 font-medium">{profile.address.city}</p>
+                  <p className="text-gray-900 font-medium">{profile.address.city || <span className="text-gray-400 italic">Not set</span>}</p>
                 </div>
                 <div>
                   <label className="block text-sm text-gray-600 mb-1">State</label>
-                  <p className="text-gray-900 font-medium">{profile.address.state}</p>
+                  <p className="text-gray-900 font-medium">{profile.address.state || <span className="text-gray-400 italic">Not set</span>}</p>
                 </div>
                 <div>
                   <label className="block text-sm text-gray-600 mb-1">Pincode</label>
-                  <p className="text-gray-900 font-medium">{profile.address.pincode}</p>
+                  <p className="text-gray-900 font-medium">{profile.address.pincode || <span className="text-gray-400 italic">Not set</span>}</p>
                 </div>
                 <div>
                   <label className="block text-sm text-gray-600 mb-1">Country</label>
-                  <p className="text-gray-900 font-medium">{profile.address.country}</p>
+                  <p className="text-gray-900 font-medium">{profile.address.country || 'India'}</p>
+                </div>
+                <div className="col-span-2">
+                  <label className="block text-sm text-gray-600 mb-1">Landmark <span className="text-gray-400 font-normal">(optional)</span></label>
+                  <p className="text-gray-900 font-medium">{profile.address.landmark || <span className="text-gray-400 italic">Not set</span>}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Warehouse Address */}
+            <div className="border-t border-gray-100 pt-5">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                  <MapPin size={13} className="text-blue-700" />
+                </div>
+                <h3 className="text-sm font-semibold text-gray-800 uppercase tracking-wide">Warehouse Address</h3>
+                <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full font-medium">Optional</span>
+              </div>
+              <div className="grid grid-cols-2 gap-4 pl-8">
+                <div className="col-span-2">
+                  <label className="block text-sm text-gray-600 mb-1">Address</label>
+                  {isEditing ? (
+                    <input type="text" value={warehouseAddress.addressLine1}
+                      onChange={e => setWarehouseAddress(a => ({ ...a, addressLine1: e.target.value }))}
+                      placeholder="Street / Building / Area"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent" />
+                  ) : (
+                    <p className="text-gray-900 font-medium">{warehouseAddress.addressLine1 || <span className="text-gray-400 italic">Not set</span>}</p>
+                  )}
+                </div>
+                {(['city', 'state', 'pincode', 'country'] as const).map(field => (
+                  <div key={field}>
+                    <label className="block text-sm text-gray-600 mb-1 capitalize">{field}</label>
+                    {isEditing ? (
+                      <input type="text" value={warehouseAddress[field]}
+                        onChange={e => setWarehouseAddress(a => ({ ...a, [field]: e.target.value }))}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent" />
+                    ) : (
+                      <p className="text-gray-900 font-medium">{warehouseAddress[field] || <span className="text-gray-400 italic">Not set</span>}</p>
+                    )}
+                  </div>
+                ))}
+                <div className="col-span-2">
+                  <label className="block text-sm text-gray-600 mb-1">Landmark <span className="text-gray-400 font-normal">(optional)</span></label>
+                  {isEditing ? (
+                    <input type="text" value={warehouseAddress.landmark || ''}
+                      onChange={e => setWarehouseAddress(a => ({ ...a, landmark: e.target.value }))}
+                      placeholder="Near landmark, opposite to..."
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent" />
+                  ) : (
+                    <p className="text-gray-900 font-medium">{warehouseAddress.landmark || <span className="text-gray-400 italic">Not set</span>}</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -365,16 +499,6 @@ export default function ProfilePage() {
                 <p className="text-2xl font-bold text-red-600">{profile.performance.cancelledOrders}</p>
               </div>
             </div>
-
-            {isEditing && (
-              <button
-                onClick={handleSave}
-                className="w-full mt-6 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium flex items-center justify-center gap-2"
-              >
-                <Save size={20} />
-                Save Changes
-              </button>
-            )}
           </div>
         </div>
       </div>

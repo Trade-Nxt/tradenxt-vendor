@@ -13,7 +13,7 @@ import {
   X,
   Truck,
   IndianRupee,
-  FolderUp
+  FileCheck
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import toast from 'react-hot-toast';
@@ -29,14 +29,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const { user, logout } = useAuthStore();
 
   const navigation = [
-    { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { name: 'Orders', href: '/orders', icon: Package },
-    { name: 'Shipments', href: '/shipments', icon: Truck },
-    { name: 'Invoices', href: '/invoices', icon: FileText },
-    { name: 'Payments', href: '/payments', icon: IndianRupee },
-    { name: 'Performance', href: '/performance', icon: TrendingUp },
-    { name: 'Product Catalog', href: '/product-catalog', icon: FolderUp },
-    { name: 'Profile', href: '/profile', icon: User },
+    { name: 'Dashboard',        href: '/dashboard',        icon: LayoutDashboard },
+    { name: 'Orders',           href: '/orders',           icon: Package },
+    { name: 'Purchase Orders',  href: '/purchase-orders',  icon: FileCheck },
+    { name: 'Shipments',        href: '/shipments',        icon: Truck },
+    { name: 'Invoices',         href: '/invoices',         icon: FileText },
+    { name: 'Payments',         href: '/payments',         icon: IndianRupee },
+    { name: 'Performance',      href: '/performance',      icon: TrendingUp },
+    { name: 'Profile',          href: '/profile',          icon: User },
   ];
 
   const handleLogout = () => {
@@ -45,7 +45,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     navigate('/login');
   };
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + '/');
 
   return (
     <div className="min-h-screen bg-gray-50">
