@@ -13,6 +13,7 @@ import ProfilePage from './pages/ProfilePage';
 import NotificationsPage from './pages/NotificationsPage';
 import PurchaseOrderPage from './pages/PurchaseOrderPage';
 import PurchaseOrdersPage from './pages/PurchaseOrdersPage';
+import RequestOnboardingPage from './pages/RequestOnboardingPage';
 import DashboardLayout from './components/layout/DashboardLayout';
 
 // Protected Route Component
@@ -68,6 +69,7 @@ function App() {
             </PublicRoute>
           }
         />
+        <Route path="/request-onboarding" element={<RequestOnboardingPage />} />
 
         {/* Protected Routes */}
         <Route
