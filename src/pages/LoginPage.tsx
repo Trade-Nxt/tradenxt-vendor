@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { Package, Lock, Mail, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -125,12 +125,18 @@ export default function LoginPage() {
           </form>
 
           {/* Footer */}
-          <div className="mt-6 text-center">
+          <div className="mt-6 text-center space-y-2">
             <p className="text-sm text-gray-600">
               Need help?{' '}
               <a href="mailto:vendor-support@tradenxt.com" className="text-yellow hover:text-yellow-dark font-medium">
                 Contact Support
               </a>
+            </p>
+            <p className="text-sm text-gray-500">
+              New vendor?{' '}
+              <Link to="/request-onboarding" className="text-yellow-600 hover:text-yellow-700 font-semibold underline">
+                Request to Onboard
+              </Link>
             </p>
           </div>
         </div>

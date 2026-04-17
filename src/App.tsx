@@ -69,6 +69,7 @@ function App() {
             </PublicRoute>
           }
         />
+        <Route path="/request-onboarding" element={<RequestOnboardingPage />} />
 
         {/* Protected Routes */}
         <Route
