@@ -13,7 +13,8 @@ import {
   X,
   Truck,
   IndianRupee,
-  FileCheck
+  FileCheck,
+  BookOpen
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import toast from 'react-hot-toast';
@@ -32,6 +33,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: 'Dashboard',        href: '/dashboard',        icon: LayoutDashboard },
     { name: 'Orders',           href: '/orders',           icon: Package },
     { name: 'Purchase Orders',  href: '/purchase-orders',  icon: FileCheck },
+    { name: 'Product Catalog',  href: '/product-catalog',  icon: BookOpen },
     { name: 'Shipments',        href: '/shipments',        icon: Truck },
     { name: 'Invoices',         href: '/invoices',         icon: FileText },
     { name: 'Payments',         href: '/payments',         icon: IndianRupee },

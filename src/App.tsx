@@ -13,6 +13,7 @@ import ProfilePage from './pages/ProfilePage';
 import NotificationsPage from './pages/NotificationsPage';
 import PurchaseOrderPage from './pages/PurchaseOrderPage';
 import PurchaseOrdersPage from './pages/PurchaseOrdersPage';
+import ProductCatalogPage from './pages/ProductCatalogPage';
 import DashboardLayout from './components/layout/DashboardLayout';
 
 // Protected Route Component
@@ -156,6 +157,15 @@ function App() {
           element={
             <ProtectedRoute>
               <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/product-catalog"
+          element={
+            <ProtectedRoute>
+              <ProductCatalogPage />
             </ProtectedRoute>
           }
         />
