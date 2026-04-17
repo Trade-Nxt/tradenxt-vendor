@@ -4,7 +4,6 @@ import { Package, Clock, CheckCircle, TrendingUp, AlertCircle, Truck } from 'luc
 import { useAuthStore } from '../stores/authStore';
 import orderService from '../services/orderService';
 import type { DashboardStats } from '../types/order';
-import toast from 'react-hot-toast';
 
 export default function DashboardPage() {
   const user = useAuthStore((state) => state.user);

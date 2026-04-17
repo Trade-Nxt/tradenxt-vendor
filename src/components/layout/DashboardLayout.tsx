@@ -1,4 +1,5 @@
-import { ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   Package, 
@@ -11,7 +12,8 @@ import {
   Menu,
   X,
   Truck,
-  IndianRupee
+  IndianRupee,
+  FolderUp
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import toast from 'react-hot-toast';
@@ -33,6 +35,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: 'Invoices', href: '/invoices', icon: FileText },
     { name: 'Payments', href: '/payments', icon: IndianRupee },
     { name: 'Performance', href: '/performance', icon: TrendingUp },
+    { name: 'Product Catalog', href: '/product-catalog', icon: FolderUp },
     { name: 'Profile', href: '/profile', icon: User },
   ];
 

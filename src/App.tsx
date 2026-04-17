@@ -11,6 +11,7 @@ import PerformancePage from './pages/PerformancePage';
 import PaymentsPage from './pages/PaymentsPage';
 import ProfilePage from './pages/ProfilePage';
 import NotificationsPage from './pages/NotificationsPage';
+import ProductCatalogPage from './pages/ProductCatalogPage';
 import DashboardLayout from './components/layout/DashboardLayout';
 
 // Protected Route Component
@@ -145,6 +146,15 @@ function App() {
           element={
             <ProtectedRoute>
               <NotificationsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/product-catalog"
+          element={
+            <ProtectedRoute>
+              <ProductCatalogPage />
             </ProtectedRoute>
           }
         />

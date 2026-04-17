@@ -195,7 +195,7 @@ export default function OrderDetailPage() {
           <h1 className="text-2xl font-bold text-gray-900">{order.vendorOrderNumber}</h1>
           <p className="text-gray-600">Original Order: {order.orderId?.orderNumber}</p>
         </div>
-        {order.orderId?.customerId && (
+        {(order.orderId as any)?.customerId && (
           <div className="text-right">
             <p className="text-xs text-gray-500">Customer</p>
             <p className="text-sm font-medium text-gray-900">{(order.orderId as any).customerId?.companyName}</p>

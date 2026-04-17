@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Building2, Mail, Phone, MapPin, FileText, Edit2, Save, X } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Building2, Mail, MapPin, FileText, Edit2, Save, X } from 'lucide-react';
 import orderService from '../services/orderService';
 import toast from 'react-hot-toast';
 
@@ -55,7 +55,7 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<VendorProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
-  const [editData, setEditData] = useState<Partial<VendorProfile>>({});
+  const [_editData, setEditData] = useState<Partial<VendorProfile>>({});
 
   useEffect(() => {
     fetchProfile();

@@ -1,5 +1,5 @@
 import api from './api';
-import type { VendorOrder, OrderFilters } from '../types/order';
+import type { OrderFilters } from '../types/order';
 
 const orderService = {
   /**

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { TrendingUp, Award, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import orderService from '../services/orderService';
 import toast from 'react-hot-toast';

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Search, FileText, Download, Eye, Calendar, DollarSign, CheckCircle, Clock, AlertCircle, IndianRupee } from 'lucide-react';
+
+import { Search, FileText, Download, Eye, Calendar, CheckCircle, Clock, AlertCircle, IndianRupee } from 'lucide-react';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import invoiceService from '../services/invoiceService';
@@ -35,7 +35,6 @@ export default function InvoicesPage() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('all');
   const [search, setSearch] = useState('');
-  const navigate = useNavigate();
 
   useEffect(() => {
     fetchInvoices();
