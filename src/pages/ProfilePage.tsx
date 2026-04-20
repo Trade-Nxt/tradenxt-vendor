@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Building2, Mail, Phone, MapPin, FileText, Edit2, Save, X, User, UserPlus } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Building2, Mail, MapPin, FileText, Edit2, Save, X, User, UserPlus } from 'lucide-react';
 import orderService from '../services/orderService';
 import api from '../services/api';
 import toast from 'react-hot-toast';

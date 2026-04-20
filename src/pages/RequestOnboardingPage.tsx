@@ -24,7 +24,7 @@ const schema = z.object({
     gstNumber:       z.string().optional(),
     panNumber:       z.string().optional(),
     businessType:    z.enum(['manufacturer','trader','distributor','service_provider'], {
-      required_error: 'Business type is required',
+      error: 'Business type is required',
     }),
     yearEstablished: z.coerce.number().optional(),
     website:         z.string().optional(),
@@ -69,7 +69,6 @@ const schema = z.object({
   confirmed: z.boolean().refine(v => v === true, 'You must confirm the information is accurate'),
 });
 
-type FormData = z.infer<typeof schema>;
 interface Category { _id: string; name: string; }
 
 const API_BASE = import.meta.env.DEV
@@ -121,7 +120,7 @@ export default function RequestOnboardingPage() {
   const [selectedCatIds, setSelectedCatIds] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState({ company: true, contact: true, address: true, categories: true, additional: true });
 
-  const { register, handleSubmit, watch, formState: { errors, isSubmitting }, control } = useForm<FormData>({
+  const { register, handleSubmit, watch, formState: { errors, isSubmitting }, control } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       companyInfo: {},
@@ -167,7 +166,7 @@ export default function RequestOnboardingPage() {
 
   const toggle = (k: keyof typeof open) => setOpen(p => ({ ...p, [k]: !p[k] }));
 
-  const onSubmit = async (data: FormData) => {
+  const onSubmit = async (data: any) => {
     setSubmitError('');
     // Must have at least one category (selected or custom)
     if ((!data.selectedCategories || data.selectedCategories.length === 0) && !data.customCategories?.trim()) {

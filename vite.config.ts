@@ -11,8 +11,6 @@ export default defineConfig({
   },
   server: {
     port: 5174,
-    // Serve index.html for all routes so React Router handles them
-    historyApiFallback: true,
     proxy: {
       '/api': {
         target: 'http://localhost:5000',
