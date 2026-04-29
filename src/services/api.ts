@@ -39,10 +39,13 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('vendor_token');
-      localStorage.removeItem('vendor_user');
-      localStorage.removeItem('vendor-auth-storage');
-      window.location.href = '/login';
+      // Only redirect to login if this isn't already the login request
+      if (!error.config?.url?.includes('/auth/login')) {
+        localStorage.removeItem('vendor_token');
+        localStorage.removeItem('vendor_user');
+        localStorage.removeItem('vendor-auth-storage');
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }

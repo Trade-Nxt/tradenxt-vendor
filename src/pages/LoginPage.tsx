@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
-import { Package, Lock, Mail, AlertCircle } from 'lucide-react';
+import { Lock, Mail, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
+import tradenxtLogo from '../assets/tradenxt-logo.svg';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -35,10 +36,10 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         {/* Logo and Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-black rounded-2xl mb-4 shadow-lg">
-            <Package className="w-10 h-10 text-yellow" />
+          <div className="inline-flex items-center justify-center bg-black rounded-2xl mb-4 shadow-lg px-8 py-5">
+            <img src={tradenxtLogo} alt="TradeNXT" className="h-14 w-auto object-contain" />
           </div>
-          <h1 className="text-3xl font-bold text-black mb-2">TradeNXT Vendor</h1>
+          <h1 className="text-3xl font-bold text-black mb-2">TradeNXT Vendor Portal</h1>
           <p className="text-black/80">Sign in to manage your orders</p>
         </div>
 

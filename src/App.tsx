@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { useAuthStore } from './stores/authStore';
+import api from './services/api';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import OrdersPage from './pages/OrdersPage';
@@ -15,6 +17,7 @@ import PurchaseOrderPage from './pages/PurchaseOrderPage';
 import PurchaseOrdersPage from './pages/PurchaseOrdersPage';
 import ProductCatalogPage from './pages/ProductCatalogPage';
 import RequestOnboardingPage from './pages/RequestOnboardingPage';
+import HelpSupportPage from './pages/HelpSupportPage';
 import DashboardLayout from './components/layout/DashboardLayout';
 
 // Protected Route Component
@@ -40,6 +43,18 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
 }
 
 function App() {
+  const { isAuthenticated, logout } = useAuthStore();
+
+  // Validate token on app load — clear stale tokens silently
+  useEffect(() => {
+    if (isAuthenticated) {
+      api.get('/auth/me').catch((err) => {
+        if (err.response?.status === 401) {
+          logout();
+        }
+      });
+    }
+  }, []);
   return (
     <BrowserRouter>
       <Toaster
@@ -71,6 +86,7 @@ function App() {
           }
         />
         <Route path="/request-onboarding" element={<RequestOnboardingPage />} />
+        <Route path="/help-support" element={<HelpSupportPage />} />
 
         {/* Protected Routes */}
         <Route

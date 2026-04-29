@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import invoiceService from '../services/invoiceService';
 import orderService from '../services/orderService';
 import vendorInvoiceService from '../services/vendorInvoiceService';
+import procuraiLogo from '../assets/procurai-logo.png';
 
 interface Invoice {
   _id: string;
@@ -427,6 +428,8 @@ export default function InvoicesPage() {
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
+                    <img src={procuraiLogo} alt="ProcurAI" className="h-7 w-auto object-contain" />
+                    <div className="w-px h-5 bg-gray-200" />
                     {getStatusIcon(invoice.status)}
                     <h3 className="text-lg font-semibold text-gray-900">
                       {invoice.invoiceNumber}

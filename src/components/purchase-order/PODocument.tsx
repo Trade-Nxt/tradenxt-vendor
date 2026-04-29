@@ -1,4 +1,5 @@
 import React from 'react';
+import procuraiLogo from '../../assets/procurai-logo.png';
 
 interface POItem {
   srNo: number;
@@ -268,8 +269,7 @@ export default function PODocument({ data }: PODocumentProps) {
         {/* ── HEADER ── */}
         <div style={styles.headerRow}>
           <div>
-            <div style={styles.logoText}>ProcurAI Technologies</div>
-            <div style={{ fontSize: '10px', color: '#888', marginTop: '2px' }}>Enterprise Procurement Platform</div>
+            <img src={procuraiLogo} alt="ProcurAI" style={{ height: '40px', width: 'auto', objectFit: 'contain' }} />
           </div>
           <div style={styles.poTitle}>
             <div style={styles.poTitleText}>Purchase Order</div>
