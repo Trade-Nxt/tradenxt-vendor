@@ -14,7 +14,8 @@ import {
   Truck,
   IndianRupee,
   FileCheck,
-  BookOpen
+  BookOpen,
+  CreditCard
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import toast from 'react-hot-toast';
@@ -39,6 +40,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: 'Shipments',        href: '/shipments',        icon: Truck },
     { name: 'Invoices',         href: '/invoices',         icon: FileText },
     { name: 'Payments',         href: '/payments',         icon: IndianRupee },
+    { name: 'Your Rate Cards',  href: '/rate-cards',       icon: CreditCard },
     { name: 'Performance',      href: '/performance',      icon: TrendingUp },
     { name: 'Profile',          href: '/profile',          icon: User },
   ];

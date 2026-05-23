@@ -18,6 +18,8 @@ import PurchaseOrdersPage from './pages/PurchaseOrdersPage';
 import ProductCatalogPage from './pages/ProductCatalogPage';
 import RequestOnboardingPage from './pages/RequestOnboardingPage';
 import HelpSupportPage from './pages/HelpSupportPage';
+import VendorRateCardsPage from './pages/VendorRateCardsPage';
+import CreateVendorRateCardPage from './pages/CreateVendorRateCardPage';
 import DashboardLayout from './components/layout/DashboardLayout';
 
 // Protected Route Component
@@ -193,6 +195,24 @@ function App() {
           element={
             <ProtectedRoute>
               <NotificationsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/rate-cards"
+          element={
+            <ProtectedRoute>
+              <VendorRateCardsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/rate-cards/create"
+          element={
+            <ProtectedRoute>
+              <CreateVendorRateCardPage />
             </ProtectedRoute>
           }
         />
