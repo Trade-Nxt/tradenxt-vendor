@@ -46,6 +46,27 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
 function App() {
   const { isAuthenticated, logout } = useAuthStore();
 
+  // Ingest token from URL when arriving from tradenxt-login
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tokenFromUrl = params.get('token');
+    if (tokenFromUrl) {
+      localStorage.setItem('vendor_token', tokenFromUrl);
+      // Parse user from URL (base64 encoded)
+      const userParam = params.get('user');
+      let userData = null;
+      if (userParam) {
+        try { userData = JSON.parse(atob(userParam)); } catch {}
+      }
+      useAuthStore.setState({
+        token: tokenFromUrl,
+        isAuthenticated: true,
+        ...(userData ? { user: userData } : {})
+      });
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, []);
+
   // Validate token on app load — clear stale tokens silently
   useEffect(() => {
     if (isAuthenticated) {
