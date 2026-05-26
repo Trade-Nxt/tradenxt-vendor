@@ -55,7 +55,7 @@ export default function VendorRateCardsPage() {
   useEffect(() => { fetchPendingCards() }, [])
 
   useEffect(() => {
-    api.get('/vendor-rate-cards/my-rate-cards', { params: { page: 1, limit: 1 } })
+    api.get('/vendor-rate-cards/my-rate-cards', { params: { page: 1, limit: 1, approvalStatus: 'active' } })
       .then(res => setActiveTotal(res.data?.pagination?.total || 0))
       .catch(() => {})
   }, [])
