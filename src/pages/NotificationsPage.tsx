@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Bell, Trash2, CheckCircle, AlertCircle, Info } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { useNotification } from '../hooks/useNotification';
 
 interface Notification {
   _id: string;
@@ -11,6 +11,7 @@ interface Notification {
 }
 
 export default function NotificationsPage() {
+  const { notify, NotificationBanner } = useNotification();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all');
@@ -52,7 +53,7 @@ export default function NotificationsPage() {
       ];
       setNotifications(mockNotifications);
     } catch (error: any) {
-      toast.error('Failed to fetch notifications');
+      notify.error('Failed to fetch notifications');
     } finally {
       setLoading(false);
     }
@@ -66,17 +67,17 @@ export default function NotificationsPage() {
 
   const handleDelete = (id: string) => {
     setNotifications(notifications.filter(n => n._id !== id));
-    toast.success('Notification deleted');
+    notify.success('Notification deleted');
   };
 
   const handleMarkAllAsRead = () => {
     setNotifications(notifications.map(n => ({ ...n, isRead: true })));
-    toast.success('All notifications marked as read');
+    notify.success('All notifications marked as read');
   };
 
   const handleClearAll = () => {
     setNotifications([]);
-    toast.success('All notifications cleared');
+    notify.success('All notifications cleared');
   };
 
   const getNotificationIcon = (type: string) => {
@@ -100,6 +101,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="p-6">
+      {NotificationBanner}
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>

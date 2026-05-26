@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Plus, Trash2 } from 'lucide-react'
-import toast from 'react-hot-toast'
+import { useNotification } from '../hooks/useNotification'
 import api from '../services/api'
 
 interface CityPrice { city: string; state: string; price: number | '' }
@@ -11,6 +11,7 @@ export default function CreateVendorRateCardPage() {
   const navigate = useNavigate()
   const [products, setProducts] = useState<any[]>([])
   const [clients, setClients] = useState<any[]>([])
+  const { notify, NotificationBanner } = useNotification()
   const [saving, setSaving] = useState(false)
 
   const [form, setForm] = useState({
@@ -46,7 +47,7 @@ export default function CreateVendorRateCardPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.customerId || !form.productId || !form.basePrice || !form.validTo) {
-      toast.error('Please fill all required fields')
+      notify.error('Please fill all required fields')
       return
     }
     const payload = {
@@ -61,10 +62,10 @@ export default function CreateVendorRateCardPage() {
     try {
       setSaving(true)
       await api.post('/vendor-rate-cards/vendor-create', payload)
-      toast.success('Rate card submitted for approval')
+      notify.success('Rate card submitted for approval')
       navigate('/rate-cards')
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to submit rate card')
+      notify.error(err.response?.data?.error || 'Failed to submit rate card')
     } finally {
       setSaving(false)
     }
@@ -74,6 +75,7 @@ export default function CreateVendorRateCardPage() {
 
   return (
     <div className="space-y-6">
+      {NotificationBanner}
       <div className="flex items-center gap-4">
         <button onClick={() => navigate('/rate-cards')} className="p-2 hover:bg-gray-100 rounded-lg">
           <ArrowLeft className="h-5 w-5 text-gray-600" />

@@ -4,11 +4,12 @@ import { ArrowLeft, MapPin, FileText, AlertCircle, CheckCircle, Clock, Camera, U
 import orderService from '../services/orderService';
 import type { VendorOrder } from '../types/order';
 import { format } from 'date-fns';
-import toast from 'react-hot-toast';
+import { useNotification } from '../hooks/useNotification';
 
 export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { notify, NotificationBanner } = useNotification();
   const [order, setOrder] = useState<VendorOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
@@ -35,7 +36,7 @@ export default function OrderDetailPage() {
       const hasPOD = response.data?.documents?.some((d: any) => d.type === 'pod');
       setDeliveryProofUploaded(!!hasPOD);
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Failed to fetch order details');
+      notify.error(error.response?.data?.error || 'Failed to fetch order details');
       navigate('/orders');
     } finally {
       setLoading(false);
@@ -46,10 +47,10 @@ export default function OrderDetailPage() {
     try {
       setActionLoading(true);
       await orderService.acknowledgeOrder(id!);
-      toast.success('Order acknowledged successfully');
+      notify.success('Order acknowledged successfully');
       fetchOrderDetails();
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Failed to acknowledge order');
+      notify.error(error.response?.data?.error || 'Failed to acknowledge order');
     } finally {
       setActionLoading(false);
     }
@@ -57,18 +58,18 @@ export default function OrderDetailPage() {
 
   const handleAccept = async () => {
     if (!expectedDate) {
-      toast.error('Please select expected delivery date');
+      notify.error('Please select expected delivery date');
       return;
     }
 
     try {
       setActionLoading(true);
       await orderService.acceptOrder(id!, expectedDate, acceptNotes);
-      toast.success('Order accepted successfully');
+      notify.success('Order accepted successfully');
       setShowAcceptModal(false);
       fetchOrderDetails();
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Failed to accept order');
+      notify.error(error.response?.data?.error || 'Failed to accept order');
     } finally {
       setActionLoading(false);
     }
@@ -76,18 +77,18 @@ export default function OrderDetailPage() {
 
   const handleReject = async () => {
     if (!rejectReason) {
-      toast.error('Please select rejection reason');
+      notify.error('Please select rejection reason');
       return;
     }
 
     try {
       setActionLoading(true);
       await orderService.rejectOrder(id!, rejectReason, rejectDetails);
-      toast.success('Order rejected successfully');
+      notify.success('Order rejected successfully');
       setShowRejectModal(false);
       navigate('/orders');
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Failed to reject order');
+      notify.error(error.response?.data?.error || 'Failed to reject order');
     } finally {
       setActionLoading(false);
     }
@@ -97,10 +98,10 @@ export default function OrderDetailPage() {
     try {
       setActionLoading(true);
       await orderService.updateStatus(id!, newStatus);
-      toast.success(`Order marked as ${newStatus}`);
+      notify.success(`Order marked as ${newStatus}`);
       fetchOrderDetails();
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Failed to update status');
+      notify.error(error.response?.data?.error || 'Failed to update status');
     } finally {
       setActionLoading(false);
     }
@@ -112,11 +113,11 @@ export default function OrderDetailPage() {
     try {
       setUploadingProof(true);
       await orderService.uploadDeliveryProof(id!, file);
-      toast.success('Delivery proof uploaded successfully');
+      notify.success('Delivery proof uploaded successfully');
       setDeliveryProofUploaded(true);
       fetchOrderDetails();
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Failed to upload delivery proof');
+      notify.error(error.response?.data?.error || 'Failed to upload delivery proof');
     } finally {
       setUploadingProof(false);
     }
@@ -131,10 +132,10 @@ export default function OrderDetailPage() {
     try {
       setUploadingDoc(true);
       await orderService.uploadDocument(id!, file, docType);
-      toast.success('Document uploaded successfully');
+      notify.success('Document uploaded successfully');
       fetchOrderDetails();
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Failed to upload document');
+      notify.error(error.response?.data?.error || 'Failed to upload document');
     } finally {
       setUploadingDoc(false);
     }
@@ -183,6 +184,7 @@ export default function OrderDetailPage() {
 
   return (
     <div className="p-6">
+      {NotificationBanner}
       {/* Header */}
       <div className="flex items-center gap-4 mb-6">
         <button

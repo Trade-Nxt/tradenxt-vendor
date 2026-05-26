@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { TrendingUp, Award, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import orderService from '../services/orderService';
-import toast from 'react-hot-toast';
+import { useNotification } from '../hooks/useNotification';
 
 interface PerformanceData {
   performance: {
@@ -21,6 +21,7 @@ interface PerformanceData {
 }
 
 export default function PerformancePage() {
+  const { notify, NotificationBanner } = useNotification();
   const [data, setData] = useState<PerformanceData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -34,7 +35,7 @@ export default function PerformancePage() {
       const response = await orderService.getPerformance();
       setData(response.data);
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Failed to fetch performance data');
+      notify.error(error.response?.data?.error || 'Failed to fetch performance data');
     } finally {
       setLoading(false);
     }
@@ -78,6 +79,7 @@ export default function PerformancePage() {
 
   return (
     <div className="p-6">
+      {NotificationBanner}
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Performance Metrics</h1>

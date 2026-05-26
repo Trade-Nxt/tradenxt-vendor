@@ -7,7 +7,7 @@ interface AuthState {
   user: VendorUser | null;
   token: string | null;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (username: string, password: string) => Promise<void>;
   logout: () => void;
   setUser: (user: VendorUser) => void;
 }
@@ -19,9 +19,9 @@ export const useAuthStore = create<AuthState>()(
       token: null,
       isAuthenticated: false,
 
-      login: async (email: string, password: string) => {
+      login: async (username: string, password: string) => {
         try {
-          const response = await api.post('/auth/login', { email, password });
+          const response = await api.post('/auth/login', { username, password });
           const { accessToken, user } = response.data;
 
           // Verify user is a vendor

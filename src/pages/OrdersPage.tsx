@@ -4,9 +4,10 @@ import { Search, Clock, AlertCircle, CheckCircle, Package } from 'lucide-react';
 import orderService from '../services/orderService';
 import type { VendorOrder } from '../types/order';
 import { format } from 'date-fns';
-import toast from 'react-hot-toast';
+import { useNotification } from '../hooks/useNotification';
 
 export default function OrdersPage() {
+  const { notify, NotificationBanner } = useNotification();
   const [orders, setOrders] = useState<VendorOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('all');
@@ -38,7 +39,7 @@ export default function OrdersPage() {
       const response = await orderService.getOrders(filters);
       setOrders(response.data);
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Failed to fetch orders');
+      notify.error(error.response?.data?.error || 'Failed to fetch orders');
     } finally {
       setLoading(false);
     }
@@ -111,6 +112,7 @@ export default function OrdersPage() {
 
   return (
     <div className="p-6">
+      {NotificationBanner}
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Orders</h1>

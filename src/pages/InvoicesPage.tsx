@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Search, FileText, Download, Eye, Calendar, CheckCircle, Clock, AlertCircle, IndianRupee, Plus, ChevronUp } from 'lucide-react';
 import { format } from 'date-fns';
-import toast from 'react-hot-toast';
+import { useNotification } from '../hooks/useNotification';
 import invoiceService from '../services/invoiceService';
 import orderService from '../services/orderService';
 import vendorInvoiceService from '../services/vendorInvoiceService';
@@ -33,6 +33,7 @@ interface Invoice {
 }
 
 export default function InvoicesPage() {
+  const { notify, NotificationBanner } = useNotification();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('all');
@@ -69,7 +70,7 @@ export default function InvoicesPage() {
       }));
       setInvoices(normalized);
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Failed to fetch invoices');
+      notify.error(error.response?.data?.error || 'Failed to fetch invoices');
       setInvoices([]);
     } finally {
       setLoading(false);
@@ -85,7 +86,7 @@ export default function InvoicesPage() {
       ]);
       setEligibleOrders([...(dispatched.data || []), ...(delivered.data || [])]);
     } catch {
-      toast.error('Failed to load orders');
+      notify.error('Failed to load orders');
     } finally {
       setOrdersLoading(false);
     }
@@ -98,11 +99,11 @@ export default function InvoicesPage() {
   };
 
   const handleCreateInvoice = async () => {
-    if (!selectedOrder) { toast.error('Please select an order'); return; }
+    if (!selectedOrder) { notify.error('Please select an order'); return; }
     setSubmitting(true);
     try {
       await vendorInvoiceService.createInvoice(selectedOrder._id, { paymentTerms, notes });
-      toast.success('Invoice created and sent to dashboard!');
+      notify.success('Invoice created and sent to dashboard!');
       setShowCreateSection(false);
       setSelectedOrder(null);
       setNotes('');
@@ -111,9 +112,9 @@ export default function InvoicesPage() {
     } catch (error: any) {
       const msg = error.response?.data?.error || 'Failed to create invoice';
       if (error.response?.status === 400 && error.response?.data?.invoiceId) {
-        toast.error('Invoice already exists for this order');
+        notify.error('Invoice already exists for this order');
       } else {
-        toast.error(msg);
+        notify.error(msg);
       }
     } finally {
       setSubmitting(false);
@@ -172,6 +173,7 @@ export default function InvoicesPage() {
 
   return (
     <div className="p-6">
+      {NotificationBanner}
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <div>

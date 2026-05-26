@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Truck, MapPin, Calendar, AlertCircle, CheckCircle, Clock } from 'lucide-react';
 import { format } from 'date-fns';
-import toast from 'react-hot-toast';
+import { useNotification } from '../hooks/useNotification';
 import shipmentService from '../services/shipmentService';
 
 interface Shipment {
@@ -26,6 +26,7 @@ interface Shipment {
 }
 
 export default function ShipmentsPage() {
+  const { notify, NotificationBanner } = useNotification();
   const [shipments, setShipments] = useState<Shipment[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('all');
@@ -49,7 +50,7 @@ export default function ShipmentsPage() {
       setShipments(response.data || []);
       
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Failed to fetch shipments');
+      notify.error(error.response?.data?.error || 'Failed to fetch shipments');
       setShipments([]);
     } finally {
       setLoading(false);
@@ -99,6 +100,7 @@ export default function ShipmentsPage() {
 
   return (
     <div className="p-6">
+      {NotificationBanner}
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">

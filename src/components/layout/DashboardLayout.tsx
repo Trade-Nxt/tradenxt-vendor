@@ -18,7 +18,6 @@ import {
   CreditCard
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
-import toast from 'react-hot-toast';
 import tradenxtLogo from '../../assets/tradenxt-logo.svg';
 import azureLogo from '../../assets/azure-logo.png';
 
@@ -47,7 +46,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
   const handleLogout = () => {
     logout();
-    toast.success('Logged out successfully');
     navigate('/login');
   };
 

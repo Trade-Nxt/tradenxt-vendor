@@ -39,7 +39,7 @@ const schema = z.object({
   contactDetails: z.object({
     primaryContact: z.string().min(1, 'Contact name is required'),
     email:          z.string().email('Invalid email address'),
-    phone:          z.string().min(10, 'Phone must be at least 10 digits'),
+    phone:          z.string().regex(/^[0-9]{10}$/, 'Phone must be exactly 10 digits'),
     alternatePhone: z.string().optional(),
     designation:    z.string().optional(),
   }),
@@ -291,11 +291,14 @@ export default function RequestOnboardingPage() {
                     className={errors.contactDetails?.email ? errInputCls : inputCls} />
                 </FieldWrap>
                 <FieldWrap label="Phone Number" required error={errors.contactDetails?.phone?.message}>
-                  <input {...register('contactDetails.phone')} placeholder="+91 98765 43210"
+                  <input {...register('contactDetails.phone')} placeholder="9876543210"
+                    maxLength={10} inputMode="numeric"
                     className={errors.contactDetails?.phone ? errInputCls : inputCls} />
                 </FieldWrap>
                 <FieldWrap label="Alternate Phone" error={errors.contactDetails?.alternatePhone?.message}>
-                  <input {...register('contactDetails.alternatePhone')} placeholder="+91 98765 43210" className={inputCls} />
+                  <input {...register('contactDetails.alternatePhone')} placeholder="9876543210"
+                    maxLength={10} inputMode="numeric"
+                    className={inputCls} />
                 </FieldWrap>
               </div>
             )}

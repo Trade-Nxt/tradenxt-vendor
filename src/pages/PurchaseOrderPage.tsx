@@ -3,11 +3,12 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Printer, Clock } from 'lucide-react';
 import purchaseOrderService from '../services/purchaseOrderService';
 import PODocument from '../components/purchase-order/PODocument';
-import toast from 'react-hot-toast';
+import { useNotification } from '../hooks/useNotification';
 
 export default function PurchaseOrderPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { notify, NotificationBanner } = useNotification();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [notReady, setNotReady] = useState(false);
@@ -26,7 +27,7 @@ export default function PurchaseOrderPage() {
       if (error.response?.status === 403) {
         setNotReady(true);
       } else {
-        toast.error(error.response?.data?.error || 'Failed to load purchase order');
+        notify.error(error.response?.data?.error || 'Failed to load purchase order');
       }
     } finally {
       setLoading(false);
@@ -86,6 +87,7 @@ export default function PurchaseOrderPage() {
 
   return (
     <div className="p-6">
+      {NotificationBanner}
       {/* Action bar — hidden on print */}
       <div className="po-no-print flex items-center justify-between mb-6">
         <button

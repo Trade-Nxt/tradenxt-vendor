@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Upload, FileText, Calendar, CheckCircle, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
-import toast from 'react-hot-toast';
+import { useNotification } from '../hooks/useNotification';
 import api from '../services/api';
 
 interface CatalogUpload {
@@ -13,6 +13,7 @@ interface CatalogUpload {
 }
 
 export default function ProductCatalogPage() {
+  const { notify, NotificationBanner } = useNotification();
   const [uploads, setUploads] = useState<CatalogUpload[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -22,7 +23,7 @@ export default function ProductCatalogPage() {
       const res = await api.get('/vendor-catalog-requests/my-uploads');
       setUploads(res.data.data || []);
     } catch {
-      toast.error('Failed to fetch uploads');
+      notify.error('Failed to fetch uploads');
     } finally {
       setLoading(false);
     }
@@ -42,10 +43,10 @@ export default function ProductCatalogPage() {
       await api.post('/vendor-catalog-requests/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      toast.success('File uploaded successfully');
+      notify.success('File uploaded successfully');
       fetchUploads();
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Upload failed');
+      notify.error(err.response?.data?.error || 'Upload failed');
     } finally {
       setUploading(false);
       e.target.value = '';
@@ -60,6 +61,7 @@ export default function ProductCatalogPage() {
 
   return (
     <div className="p-6">
+      {NotificationBanner}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
           <FileText size={28} />

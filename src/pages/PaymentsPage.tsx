@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { IndianRupee, Clock, CheckCircle, AlertCircle, FileText } from 'lucide-react';
 import api from '../services/api';
 import { format } from 'date-fns';
-import toast from 'react-hot-toast';
+import { useNotification } from '../hooks/useNotification';
 
 interface Payment {
   _id: string;
@@ -20,6 +20,7 @@ interface Payment {
 }
 
 export default function PaymentsPage() {
+  const { notify, NotificationBanner } = useNotification();
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('');
@@ -36,7 +37,7 @@ export default function PaymentsPage() {
       const res = await api.get('/vendor/payments', { params });
       setPayments(res.data?.data || []);
     } catch {
-      toast.error('Failed to load payments');
+      notify.error('Failed to load payments');
     } finally {
       setLoading(false);
     }
@@ -74,6 +75,7 @@ export default function PaymentsPage() {
 
   return (
     <div className="p-6 space-y-6">
+      {NotificationBanner}
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Payments</h1>
         <p className="text-gray-600 mt-1">Track your invoice payments and settlements</p>

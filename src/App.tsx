@@ -1,6 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useEffect } from 'react';
-import { Toaster } from 'react-hot-toast';
 import { useAuthStore } from './stores/authStore';
 import api from './services/api';
 import LoginPage from './pages/LoginPage';
@@ -59,24 +58,6 @@ function App() {
   }, []);
   return (
     <BrowserRouter>
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          duration: 3000,
-          style: {
-            background: '#1a1a1a',
-            color: '#fff',
-            borderRadius: '8px',
-          },
-          success: {
-            iconTheme: {
-              primary: '#f59e0b',
-              secondary: '#fff',
-            },
-          },
-        }}
-      />
-      
       <Routes>
         {/* Public Routes */}
         <Route

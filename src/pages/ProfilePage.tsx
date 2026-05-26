@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Building2, Mail, MapPin, FileText, Edit2, Save, X, User, UserPlus } from 'lucide-react';
 import orderService from '../services/orderService';
 import api from '../services/api';
-import toast from 'react-hot-toast';
 
 interface ContactPerson {
   name: string;
@@ -56,18 +55,20 @@ interface VendorProfile {
 const emptyContact: ContactPerson = { name: '', email: '', phone: '', designation: '' };
 const emptyAddress: AddressBlock = { addressLine1: '', city: '', state: '', pincode: '', landmark: '', country: 'India' };
 
-function ContactField({ label, value, editing, onChange }: {
+function ContactField({ label, value, editing, onChange, isPhone }: {
   label: string; value: string; editing: boolean;
-  onChange: (v: string) => void;
+  onChange: (v: string) => void; isPhone?: boolean;
 }) {
   return (
     <div>
       <label className="block text-sm text-gray-600 mb-1">{label}</label>
       {editing ? (
         <input
-          type="text"
+          type={isPhone ? 'tel' : 'text'}
+          inputMode={isPhone ? 'numeric' : undefined}
+          maxLength={isPhone ? 10 : undefined}
           value={value}
-          onChange={e => onChange(e.target.value)}
+          onChange={e => onChange(isPhone ? e.target.value.replace(/\D/g, '').slice(0, 10) : e.target.value)}
           className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
         />
       ) : (
@@ -85,6 +86,8 @@ export default function ProfilePage() {
   const [secondaryContact, setSecondaryContact] = useState<ContactPerson>(emptyContact);
   const [warehouseAddress, setWarehouseAddress] = useState<AddressBlock>(emptyAddress);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [saveSuccess, setSaveSuccess] = useState('');
 
   useEffect(() => { fetchProfile(); }, []);
 
@@ -98,7 +101,7 @@ export default function ProfilePage() {
       setSecondaryContact(data.secondaryContact || emptyContact);
       setWarehouseAddress(data.warehouseAddress || emptyAddress);
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Failed to fetch profile');
+      setSaveError(error.response?.data?.error || 'Failed to fetch profile');
     } finally {
       setLoading(false);
     }
@@ -110,6 +113,8 @@ export default function ProfilePage() {
     setSecondaryContact(profile.secondaryContact || emptyContact);
     setWarehouseAddress(profile.warehouseAddress || emptyAddress);
     setIsEditing(false);
+    setSaveError('');
+    setSaveSuccess('');
   };
 
   const handleSave = async () => {
@@ -120,11 +125,12 @@ export default function ProfilePage() {
         secondaryContact,
         warehouseAddress,
       });
-      toast.success('Contact information updated successfully');
+      setSaveSuccess('Contact information updated successfully');
+      setSaveError('');
       setIsEditing(false);
       fetchProfile();
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Failed to update profile');
+      setSaveError(error.response?.data?.error || 'Failed to update profile');
     } finally {
       setSaving(false);
     }
@@ -216,6 +222,9 @@ export default function ProfilePage() {
               )}
             </div>
 
+            {saveError && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">{saveError}</div>}
+            {saveSuccess && <div className="bg-green-50 border border-green-200 text-green-700 px-3 py-2 rounded-lg text-sm">{saveSuccess}</div>}
+
             {/* Primary Contact */}
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-3">
@@ -232,7 +241,7 @@ export default function ProfilePage() {
                   onChange={v => setPrimaryContact(p => ({ ...p, designation: v }))} />
                 <ContactField label="Email" value={primaryContact.email} editing={isEditing}
                   onChange={v => setPrimaryContact(p => ({ ...p, email: v }))} />
-                <ContactField label="Phone" value={primaryContact.phone} editing={isEditing}
+                <ContactField label="Phone" value={primaryContact.phone} editing={isEditing} isPhone
                   onChange={v => setPrimaryContact(p => ({ ...p, phone: v }))} />
               </div>
             </div>
@@ -252,7 +261,7 @@ export default function ProfilePage() {
                   onChange={v => setSecondaryContact(p => ({ ...p, designation: v }))} />
                 <ContactField label="Email" value={secondaryContact.email} editing={isEditing}
                   onChange={v => setSecondaryContact(p => ({ ...p, email: v }))} />
-                <ContactField label="Phone" value={secondaryContact.phone} editing={isEditing}
+                <ContactField label="Phone" value={secondaryContact.phone} editing={isEditing} isPhone
                   onChange={v => setSecondaryContact(p => ({ ...p, phone: v }))} />
               </div>
             </div>

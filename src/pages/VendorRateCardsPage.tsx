@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Package, TrendingUp, XCircle, Edit, Trash2, Search, Plus, Clock, Send } from 'lucide-react'
-import toast from 'react-hot-toast'
+import { useNotification } from '../hooks/useNotification'
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
 
@@ -34,6 +34,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 export default function VendorRateCardsPage() {
   const navigate = useNavigate()
+  const { notify, NotificationBanner } = useNotification()
   const [rateCards, setRateCards] = useState<RateCard[]>([])
   const [clients, setClients] = useState<{ _id: string; companyName: string }[]>([])
   const [loading, setLoading] = useState(true)
@@ -65,7 +66,7 @@ export default function VendorRateCardsPage() {
       const res = await api.get('/vendor-rate-cards/my-rate-cards', { params: { page: 1, limit: 50, approvalStatus: 'pending_approval' } })
       setPendingCards(res.data?.data || [])
     } catch {
-      toast.error('Failed to load pending cards')
+      notify.error('Failed to load pending cards')
     } finally {
       setPendingLoading(false)
     }
@@ -99,7 +100,7 @@ export default function VendorRateCardsPage() {
       setTotal(res.data?.pagination?.total || 0)
       setPages(res.data?.pagination?.pages || 0)
     } catch {
-      toast.error('Failed to load rate cards')
+      notify.error('Failed to load rate cards')
     } finally {
       setLoading(false)
     }
@@ -108,10 +109,10 @@ export default function VendorRateCardsPage() {
   const handleDeactivate = async (id: string) => {
     try {
       await api.patch(`/vendor-rate-cards/vendor-deactivate/${id}`)
-      toast.success('Rate card deactivated')
+      notify.success('Rate card deactivated')
       fetchRateCards()
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to deactivate')
+      notify.error(err.response?.data?.error || 'Failed to deactivate')
     }
   }
 
@@ -119,11 +120,11 @@ export default function VendorRateCardsPage() {
     if (!deleteId) return
     try {
       await api.delete(`/vendor-rate-cards/vendor-delete/${deleteId}`)
-      toast.success('Rate card deleted')
+      notify.success('Rate card deleted')
       setDeleteId(null)
       fetchRateCards()
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to delete')
+      notify.error(err.response?.data?.error || 'Failed to delete')
     }
   }
 
@@ -143,11 +144,11 @@ export default function VendorRateCardsPage() {
         cityPricing: editCard.cityPricing,
         bulkSlabs: editCard.bulkSlabs,
       })
-      toast.success('Rate card updated')
+      notify.success('Rate card updated')
       setEditCard(null)
       fetchRateCards()
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to update')
+      notify.error(err.response?.data?.error || 'Failed to update')
     } finally {
       setSaving(false)
     }
@@ -170,6 +171,7 @@ export default function VendorRateCardsPage() {
 
   return (
     <div className="space-y-6">
+      {NotificationBanner}
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileCheck, Search, Eye, Package, CheckCircle, Truck, Archive } from 'lucide-react';
 import { format } from 'date-fns';
-import toast from 'react-hot-toast';
+import { useNotification } from '../hooks/useNotification';
 import purchaseOrderService from '../services/purchaseOrderService';
 
 interface POListItem {
@@ -31,6 +31,7 @@ const STATUS_CONFIG: Record<string, { label: string; bg: string; icon: any }> = 
 
 export default function PurchaseOrdersPage() {
   const navigate = useNavigate();
+  const { notify, NotificationBanner } = useNotification();
   const [pos, setPos] = useState<POListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -48,7 +49,7 @@ export default function PurchaseOrdersPage() {
       const res = await purchaseOrderService.getPurchaseOrders(params);
       setPos(res.data || []);
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Failed to load purchase orders');
+      notify.error(error.response?.data?.error || 'Failed to load purchase orders');
     } finally {
       setLoading(false);
     }
@@ -66,6 +67,7 @@ export default function PurchaseOrdersPage() {
 
   return (
     <div className="p-6">
+      {NotificationBanner}
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
