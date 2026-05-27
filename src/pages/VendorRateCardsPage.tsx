@@ -157,9 +157,6 @@ export default function VendorRateCardsPage() {
   const isExpired = (validTo: string) => new Date(validTo) < new Date()
   const formatDate = (d: string) => new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
 
-  const activeCount = rateCards.filter(rc => rc.approvalStatus === 'active').length
-  const expiredCount = rateCards.filter(rc => isExpired(rc.validTo)).length
-
   const filtered = rateCards.filter(rc => {
     const matchSearch = !search ||
       rc.productId?.name?.toLowerCase().includes(search.toLowerCase()) ||
