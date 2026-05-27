@@ -154,7 +154,6 @@ export default function VendorRateCardsPage() {
     }
   }
 
-  const isExpired = (validTo: string) => new Date(validTo) < new Date()
   const formatDate = (d: string) => new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
 
   const filtered = rateCards.filter(rc => {
