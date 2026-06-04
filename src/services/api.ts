@@ -6,7 +6,7 @@ const getBaseURL = () => {
   }
   
   if (import.meta.env.DEV) {
-    return 'http://localhost:5000/api/v1';
+    return '/api/v1';
   }
   
   return 'https://tradenxt-server.azurewebsites.net/api/v1';

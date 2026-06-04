@@ -119,6 +119,8 @@ export default function RequestOnboardingPage() {
   const [catSearch, setCatSearch] = useState('');
   const [selectedCatIds, setSelectedCatIds] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState({ company: true, contact: true, address: true, categories: true, additional: true });
+  const [clients, setClients] = useState<{ _id: string; companyName: string; isActive?: boolean }[]>([]);
+  const [ownerClientId, setOwnerClientId] = useState('');
 
   const { register, handleSubmit, watch, formState: { errors, isSubmitting }, control } = useForm({
     resolver: zodResolver(schema),
@@ -138,13 +140,17 @@ export default function RequestOnboardingPage() {
   useEffect(() => {
     axios.get(`${API_BASE}/categories/public`, { params: { limit: 200 } })
       .then(r => {
-        const cats = r.data?.data?.categories || r.data?.categories || r.data?.data || [];
+        const cats = r.data?.data?.categories || r.data?.categories || [];
         setAllCategories(cats.map((c: any) => ({
           _id: c._id,
-          name: c.name || c.level3ProductType || c.fullPath || c._id,
+          name: [c.level1MainCategory, c.level2SubCategory, c.level3ProductType].filter(Boolean).join(' > '),
         })));
       })
       .catch(() => setAllCategories([]));
+
+    axios.get(`${API_BASE}/customers/public-list`)
+      .then(r => setClients(r.data?.data || []))
+      .catch(() => setClients([]));  // full list fetched; dropdown filters to active only
   }, []);
 
   const toggleCat = (cat: Category) => {
@@ -181,6 +187,7 @@ export default function RequestOnboardingPage() {
         categories:       data.selectedCategories || [],
         customCategories: data.customCategories || '',
         additionalInfo:   data.additionalInfo,
+        ownerClientId:    ownerClientId || null,
       };
       const res = await axios.post(`${API_BASE}/vendor-requests`, payload);
       setSubmittedEmail(data.contactDetails.email);
@@ -232,6 +239,27 @@ export default function RequestOnboardingPage() {
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+
+          {/* Client Association */}
+          <div className="bg-white rounded-xl shadow-sm p-6">
+            <h2 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-3 mb-4">Client Association</h2>
+            <p className="text-sm text-gray-500 mb-4">
+              Select the client you are applying to onboard as a vendor for.
+            </p>
+            <FieldWrap label="Client" required>
+              <select
+                value={ownerClientId}
+                onChange={e => setOwnerClientId(e.target.value)}
+                className={inputCls}
+                required
+              >
+                <option value="">-- Select a Client --</option>
+                {clients.filter(c => c.isActive !== false).map(c => (
+                  <option key={c._id} value={c._id}>{c.companyName}</option>
+                ))}
+              </select>
+            </FieldWrap>
+          </div>
 
           {/* Section 1 — Company Information */}
           <div className="bg-white rounded-xl shadow-sm p-6">

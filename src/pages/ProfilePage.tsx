@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Building2, Mail, MapPin, FileText, Edit2, Save, X, User, UserPlus } from 'lucide-react';
+import { Building2, Mail, MapPin, FileText, Edit2, Save, X, User, UserPlus, KeyRound } from 'lucide-react';
 import orderService from '../services/orderService';
 import api from '../services/api';
+import { useAuthStore } from '../stores/authStore';
 
 interface ContactPerson {
   name: string;
@@ -36,10 +37,7 @@ interface VendorProfile {
     bankName: string;
     branch: string;
   };
-  categories: Array<{ _id: string; name: string }>;
-  serviceableCities: string[];
-  serviceableStates: string[];
-  serviceablePincodes: string[];
+  categories: Array<{ _id: string; name?: string; level1MainCategory?: string; level2SubCategory?: string; level3ProductType?: string }>;
   leadTimeDays: number;
   paymentTerms: string;
   documents: Array<{ type: string; fileName: string; filePath: string; uploadedAt: string }>;
@@ -50,6 +48,14 @@ interface VendorProfile {
     averageRating: number;
     onTimeDeliveryRate: number;
   };
+  mapping?: {
+    categories: Array<{ categoryId: { _id: string; name?: string; level1MainCategory?: string; level2SubCategory?: string; level3ProductType?: string }; isActive: boolean }>;
+    serviceableLocations: { allIndia: boolean; cities: string[]; states: string[]; pincodes: string[] };
+    leadTimeDays: number;
+    minimumOrderValue: number;
+    pricingTier: string;
+    capacity: { maxOrdersPerDay: number; maxOrderValuePerDay: number; currentOrdersToday: number; currentValueToday: number };
+  } | null;
 }
 
 const emptyContact: ContactPerson = { name: '', email: '', phone: '', designation: '' };
@@ -79,6 +85,7 @@ function ContactField({ label, value, editing, onChange, isPhone }: {
 }
 
 export default function ProfilePage() {
+  const { user: authUser } = useAuthStore();
   const [profile, setProfile] = useState<VendorProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
@@ -191,6 +198,14 @@ export default function ProfilePage() {
               <div>
                 <label className="block text-sm text-gray-600 mb-1">Company Name</label>
                 <p className="text-gray-900 font-medium">{profile.companyName}</p>
+              </div>
+              <div className="col-span-2">
+                <label className="block text-sm text-gray-600 mb-1 flex items-center gap-1.5">
+                  <KeyRound size={13} className="text-yellow-600" /> Portal Username
+                </label>
+                <p className="text-gray-900 font-mono font-semibold tracking-wide">
+                  {authUser?.username || <span className="text-gray-400 italic font-normal font-sans">Not assigned</span>}
+                </p>
               </div>
               <div>
                 <label className="block text-sm text-gray-600 mb-1">GSTIN</label>
@@ -403,45 +418,105 @@ export default function ProfilePage() {
           <div className="bg-white rounded-lg shadow p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">Service Details</h2>
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm text-gray-600 mb-2">Categories</label>
-                <div className="flex flex-wrap gap-2">
-                  {profile.categories.map((cat) => (
-                    <span key={cat._id} className="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-medium">
-                      {cat.name}
-                    </span>
-                  ))}
-                </div>
-              </div>
+            {(() => {
+              const m = profile.mapping;
+              const getCatLabel = (c: any) =>
+                [c.level1MainCategory, c.level2SubCategory, c.level3ProductType].filter(Boolean).join(' > ') || c.name || '—';
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm text-gray-600 mb-1">Lead Time (Days)</label>
-                  <p className="text-gray-900 font-medium">{profile.leadTimeDays}</p>
-                </div>
-                <div>
-                  <label className="block text-sm text-gray-600 mb-1">Payment Terms</label>
-                  <p className="text-gray-900 font-medium">{profile.paymentTerms}</p>
-                </div>
-              </div>
+              const activeCategories = m?.categories
+                ? m.categories.filter(c => c.isActive).map(c => getCatLabel(c.categoryId))
+                : profile.categories.map(getCatLabel);
 
-              <div>
-                <label className="block text-sm text-gray-600 mb-2">Serviceable Cities</label>
-                <div className="flex flex-wrap gap-2">
-                  {profile.serviceableCities.slice(0, 5).map((city, idx) => (
-                    <span key={idx} className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-medium">
-                      {city}
-                    </span>
-                  ))}
-                  {profile.serviceableCities.length > 5 && (
-                    <span className="px-2 py-1 bg-gray-100 text-gray-800 rounded text-xs font-medium">
-                      +{profile.serviceableCities.length - 5} more
-                    </span>
+              const leadTime = m?.leadTimeDays ?? profile.leadTimeDays;
+              const allIndia = m?.serviceableLocations?.allIndia;
+              const cities = m?.serviceableLocations?.cities || [];
+              const states = m?.serviceableLocations?.states || [];
+              const pincodes = m?.serviceableLocations?.pincodes || [];
+
+              return (
+                <div className="space-y-5">
+                  {/* Categories */}
+                  <div>
+                    <label className="block text-sm text-gray-600 mb-2">Categories ({activeCategories.length})</label>
+                    {activeCategories.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {activeCategories.map((name, i) => (
+                          <span key={i} className="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-medium">{name}</span>
+                        ))}
+                      </div>
+                    ) : <p className="text-gray-400 italic text-sm">No categories assigned</p>}
+                  </div>
+
+                  {/* Lead time + Payment + Pricing */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm text-gray-600 mb-1">Lead Time</label>
+                      <p className="text-gray-900 font-medium">{leadTime} day{leadTime !== 1 ? 's' : ''}</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm text-gray-600 mb-1">Payment Terms</label>
+                      <p className="text-gray-900 font-medium">{profile.paymentTerms}</p>
+                    </div>
+                    {m?.pricingTier && (
+                      <div>
+                        <label className="block text-sm text-gray-600 mb-1">Pricing Tier</label>
+                        <p className="text-gray-900 font-medium capitalize">{m.pricingTier}</p>
+                      </div>
+                    )}
+                    {m?.minimumOrderValue !== undefined && (
+                      <div>
+                        <label className="block text-sm text-gray-600 mb-1">Min. Order Value</label>
+                        <p className="text-gray-900 font-medium">₹{m.minimumOrderValue.toLocaleString('en-IN')}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Serviceable Locations */}
+                  <div>
+                    <label className="block text-sm text-gray-600 mb-2">Serviceable Locations</label>
+                    {allIndia ? (
+                      <span className="inline-flex items-center px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">🌏 All India</span>
+                    ) : (
+                      <div className="space-y-2">
+                        {states.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {states.map((s, i) => <span key={i} className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-medium">{s}</span>)}
+                          </div>
+                        )}
+                        {cities.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {cities.map((c, i) => <span key={i} className="px-2 py-1 bg-indigo-100 text-indigo-800 rounded text-xs font-medium">{c}</span>)}
+                          </div>
+                        )}
+                        {pincodes.length > 0 && (
+                          <p className="text-sm text-gray-600">{pincodes.length} pincode{pincodes.length !== 1 ? 's' : ''} configured</p>
+                        )}
+                        {!states.length && !cities.length && !pincodes.length && (
+                          <p className="text-gray-400 italic text-sm">No locations configured</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Capacity */}
+                  {m?.capacity && (
+                    <div>
+                      <label className="block text-sm text-gray-600 mb-2">Daily Capacity</label>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-gray-50 rounded-lg px-3 py-2">
+                          <p className="text-xs text-gray-500">Max Orders / Day</p>
+                          <p className="text-gray-900 font-semibold">{m.capacity.maxOrdersPerDay}</p>
+                        </div>
+                        <div className="bg-gray-50 rounded-lg px-3 py-2">
+                          <p className="text-xs text-gray-500">Max Value / Day</p>
+                          <p className="text-gray-900 font-semibold">₹{m.capacity.maxOrderValuePerDay.toLocaleString('en-IN')}</p>
+                        </div>
+                      </div>
+                    </div>
                   )}
                 </div>
-              </div>
-            </div>
+              );
+            })()}
           </div>
 
           {/* Documents */}
