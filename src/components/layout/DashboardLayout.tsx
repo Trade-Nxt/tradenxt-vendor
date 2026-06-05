@@ -63,15 +63,15 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 z-50 h-full w-64 bg-black transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 left-0 z-50 h-full w-52 bg-black transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Logo */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-800">
-          <div className="flex flex-col items-center gap-1">
-            <img src={tradenxtLogo} alt="TradeNXT" className="h-10 w-auto object-contain" />
-            <span className="text-yellow-400 text-[10px] font-semibold uppercase tracking-widest">Vendor Portal</span>
+        <div className="flex items-center justify-between p-4 border-b border-gray-800">
+          <div className="flex flex-col items-center gap-0.5">
+            <img src={tradenxtLogo} alt="TradeNXT" className="h-8 w-auto object-contain" />
+            <span className="text-yellow-400 text-[9px] font-semibold uppercase tracking-widest">Vendor Portal</span>
           </div>
           <button
             onClick={() => setSidebarOpen(false)}
@@ -82,21 +82,21 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </div>
 
         {/* Navigation */}
-        <nav className="p-4 space-y-2">
+        <nav className="p-3 space-y-1">
           {navigation.map((item) => {
             const active = isActive(item.href);
             return (
               <Link
                 key={item.name}
                 to={item.href}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${
                   active
                     ? 'bg-yellow text-black font-medium'
                     : 'text-gray-400 hover:bg-gray-900 hover:text-white'
                 }`}
                 onClick={() => setSidebarOpen(false)}
               >
-                <item.icon className="w-5 h-5" />
+                <item.icon className="w-4 h-4" />
                 <span>{item.name}</span>
               </Link>
             );
@@ -104,33 +104,33 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </nav>
 
         {/* User Info */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-800">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 bg-yellow rounded-full flex items-center justify-center">
-              <User className="w-5 h-5 text-black" />
+        <div className="absolute bottom-0 left-0 right-0 p-3 border-t border-gray-800">
+          <div className="flex items-center gap-2.5 mb-2">
+            <div className="w-8 h-8 bg-yellow rounded-full flex items-center justify-center">
+              <User className="w-4 h-4 text-black" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-white font-medium text-sm truncate">
+              <p className="text-white font-medium text-xs truncate">
                 {user?.firstName} {user?.lastName}
               </p>
-              <p className="text-gray-400 text-xs truncate">{user?.email}</p>
+              <p className="text-gray-400 text-[11px] truncate">{user?.email}</p>
             </div>
           </div>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-4 py-2 text-gray-400 hover:bg-gray-900 hover:text-white rounded-lg transition-colors"
+            className="w-full flex items-center gap-2 px-3 py-1.5 text-gray-400 hover:bg-gray-900 hover:text-white rounded-lg transition-colors"
           >
-            <LogOut className="w-4 h-4" />
-            <span className="text-sm">Logout</span>
+            <LogOut className="w-3.5 h-3.5" />
+            <span className="text-xs">Logout</span>
           </button>
         </div>
       </aside>
 
       {/* Main Content */}
-      <div className="lg:pl-64">
+      <div className="lg:pl-52">
         {/* Top Bar */}
         <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
-          <div className="flex items-center justify-between px-4 py-4">
+          <div className="flex items-center justify-between px-4 py-3">
             <button
               onClick={() => setSidebarOpen(true)}
               className="lg:hidden text-gray-600 hover:text-gray-900"
@@ -146,21 +146,21 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
             <div className="flex items-center gap-4">
               {/* Notifications */}
-              <button className="relative p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg">
-                <Bell className="w-5 h-5" />
-                <span className="absolute top-1 right-1 w-2 h-2 bg-yellow rounded-full" />
+              <button className="relative p-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg">
+                <Bell className="w-4 h-4" />
+                <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 bg-yellow rounded-full" />
               </button>
 
               {/* User Menu (Desktop) */}
-              <div className="hidden lg:flex items-center gap-3 px-3 py-2 bg-gray-50 rounded-lg">
-                <div className="w-8 h-8 bg-yellow rounded-full flex items-center justify-center">
-                  <User className="w-4 h-4 text-black" />
+              <div className="hidden lg:flex items-center gap-2.5 px-2.5 py-1.5 bg-gray-50 rounded-lg">
+                <div className="w-7 h-7 bg-yellow rounded-full flex items-center justify-center">
+                  <User className="w-3.5 h-3.5 text-black" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-gray-900">
+                  <p className="text-xs font-medium text-gray-900">
                     {user?.firstName} {user?.lastName}
                   </p>
-                  <p className="text-xs text-gray-600">Vendor</p>
+                  <p className="text-[11px] text-gray-600">Vendor</p>
                 </div>
               </div>
             </div>
@@ -168,7 +168,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </header>
 
         {/* Page Content */}
-        <main className="p-4 lg:p-8">
+        <main className="p-3 lg:p-6">
           <div className="max-w-7xl mx-auto">
             {children}
           </div>

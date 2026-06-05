@@ -70,36 +70,36 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Welcome Header */}
-      <div className="bg-gradient-to-r from-yellow to-yellow-dark rounded-2xl p-8 text-black shadow-lg">
-        <h1 className="text-3xl font-bold mb-2">
+      <div className="bg-gradient-to-r from-yellow to-yellow-dark rounded-xl p-5 text-black shadow-lg">
+        <h1 className="text-2xl font-bold mb-1">
           Welcome back, {user?.firstName || 'Vendor'}! 👋
         </h1>
-        <p className="text-black/80 text-lg">
+        <p className="text-black/80 text-base">
           Here's what's happening with your orders today
         </p>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {statCards.map((stat, index) => (
           <div
             key={index}
-            className={`bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow duration-200 ${stat.urgent ? 'ring-2 ring-yellow-500' : ''}`}
+            className={`bg-white rounded-lg shadow-sm border border-gray-200 p-4 hover:shadow-md transition-shadow duration-200 ${stat.urgent ? 'ring-2 ring-yellow-500' : ''}`}
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600 mb-1">{stat.title}</p>
-                <p className="text-3xl font-bold text-gray-900">{stat.value}</p>
+                <p className="text-xs text-gray-600 mb-0.5">{stat.title}</p>
+                <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
               </div>
-              <div className={`${stat.bgColor} p-4 rounded-xl`}>
-                <stat.icon className={`w-8 h-8 ${stat.textColor}`} />
+              <div className={`${stat.bgColor} p-3 rounded-xl`}>
+                <stat.icon className={`w-6 h-6 ${stat.textColor}`} />
               </div>
             </div>
             {stat.urgent && pendingOrders > 0 && (
-              <div className="mt-4 flex items-center gap-2 text-sm text-yellow-600 font-medium">
-                <AlertCircle className="w-4 h-4" />
+              <div className="mt-3 flex items-center gap-1.5 text-xs text-yellow-600 font-medium">
+                <AlertCircle className="w-3.5 h-3.5" />
                 Requires immediate attention
               </div>
             )}
@@ -108,62 +108,62 @@ export default function DashboardPage() {
       </div>
 
       {/* Performance Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600 mb-1">On-Time Delivery</p>
-              <p className="text-4xl font-bold text-gray-900">{stats?.performance?.onTimeDeliveryRate?.toFixed(1) || 0}%</p>
+              <p className="text-xs text-gray-600 mb-0.5">On-Time Delivery</p>
+              <p className="text-3xl font-bold text-gray-900">{stats?.performance?.onTimeDeliveryRate?.toFixed(1) || 0}%</p>
             </div>
-            <div className="bg-green-50 p-4 rounded-xl">
-              <TrendingUp className="w-8 h-8 text-green-600" />
+            <div className="bg-green-50 p-3 rounded-xl">
+              <TrendingUp className="w-6 h-6 text-green-600" />
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600 mb-1">Average Rating</p>
-              <p className="text-4xl font-bold text-gray-900">{stats?.performance?.averageRating?.toFixed(1) || 0}/5.0</p>
+              <p className="text-xs text-gray-600 mb-0.5">Average Rating</p>
+              <p className="text-3xl font-bold text-gray-900">{stats?.performance?.averageRating?.toFixed(1) || 0}/5.0</p>
             </div>
-            <div className="bg-yellow-50 p-4 rounded-xl">
-              <TrendingUp className="w-8 h-8 text-yellow-600" />
+            <div className="bg-yellow-50 p-3 rounded-xl">
+              <TrendingUp className="w-6 h-6 text-yellow-600" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Quick Actions */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <h2 className="text-lg font-bold text-gray-900 mb-3">Quick Actions</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <button
             onClick={() => navigate('/orders')}
-            className="px-4 py-4 bg-yellow-500 text-black rounded-lg font-medium hover:bg-yellow-600 transition-all duration-200 text-left flex items-center gap-3"
+            className="px-3 py-3 bg-yellow-500 text-black rounded-lg font-medium hover:bg-yellow-600 transition-all duration-200 text-left flex items-center gap-2.5 text-sm"
           >
-            <Package className="w-5 h-5" />
+            <Package className="w-4 h-4" />
             <span>View Pending Orders</span>
           </button>
           <button
             onClick={() => navigate('/shipments')}
-            className="px-4 py-4 bg-gray-900 text-white rounded-lg font-medium hover:bg-gray-800 transition-all duration-200 text-left flex items-center gap-3"
+            className="px-3 py-3 bg-gray-900 text-white rounded-lg font-medium hover:bg-gray-800 transition-all duration-200 text-left flex items-center gap-2.5 text-sm"
           >
-            <Truck className="w-5 h-5" />
+            <Truck className="w-4 h-4" />
             <span>Update Shipment</span>
           </button>
           <button
             onClick={() => navigate('/performance')}
-            className="px-4 py-4 border-2 border-yellow-500 text-yellow-600 rounded-lg font-medium hover:bg-yellow-500 hover:text-black transition-all duration-200 text-left flex items-center gap-3"
+            className="px-3 py-3 border-2 border-yellow-500 text-yellow-600 rounded-lg font-medium hover:bg-yellow-500 hover:text-black transition-all duration-200 text-left flex items-center gap-2.5 text-sm"
           >
-            <TrendingUp className="w-5 h-5" />
+            <TrendingUp className="w-4 h-4" />
             <span>View Performance</span>
           </button>
         </div>
       </div>
 
       {/* Recent Orders */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">Recent Orders</h2>
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <h2 className="text-lg font-bold text-gray-900 mb-3">Recent Orders</h2>
         {recentOrders.length === 0 ? (
           <p className="text-gray-500 text-center py-8">No orders yet</p>
         ) : (

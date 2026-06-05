@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Global base font size reduction: 16px → 14px */
+html {
+  font-size: 14px;
+}
+
 @theme {
   /* Blinkit-inspired yellow and black theme */
   --color-primary-50: #fffbeb;
