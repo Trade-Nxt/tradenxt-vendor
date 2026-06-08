@@ -1,5 +1,6 @@
 import React from 'react';
 import procuraiLogo from '../../assets/procurai-logo.png';
+import signatureImg from '../../assets/signature.png';
 
 interface POItem {
   srNo: number;
@@ -374,9 +375,11 @@ export default function PODocument({ data }: PODocumentProps) {
         {/* ── SIGNATURE ── */}
         <div style={styles.footer}>
           <div style={styles.signatureBox}>
-            <div style={styles.signatureLine}>Signature</div>
+            <div style={{ ...styles.signatureLine, border: 'none', height: 'auto' }}>
+              <img src={signatureImg} alt="Signature" style={{ height: '50px', width: 'auto', objectFit: 'contain' }} />
+            </div>
             <div style={styles.signatureName}>{authorizedSignatory}</div>
-            <div style={styles.signatureLabel}>Authorized Signature</div>
+            <div style={styles.signatureLabel}>Authorized Signatory</div>
           </div>
         </div>
 
