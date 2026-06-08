@@ -119,7 +119,7 @@ export default function RequestOnboardingPage() {
   const [catSearch, setCatSearch] = useState('');
   const [selectedCatIds, setSelectedCatIds] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState({ company: true, contact: true, address: true, categories: true, additional: true });
-  const [clients, setClients] = useState<{ _id: string; companyName: string; isActive?: boolean }[]>([]);
+  const [clients, setClients] = useState<{ _id: string; companyName: string; isActive?: boolean; byvEnabled?: boolean }[]>([]);
   const [ownerClientId, setOwnerClientId] = useState('');
 
   const { register, handleSubmit, watch, formState: { errors, isSubmitting }, control } = useForm({
@@ -259,6 +259,24 @@ export default function RequestOnboardingPage() {
                 ))}
               </select>
             </FieldWrap>
+            {ownerClientId && (() => {
+              const selected = clients.find(c => c._id === ownerClientId);
+              if (selected?.byvEnabled) {
+                return (
+                  <div className="mt-3 bg-purple-50 border border-purple-200 rounded-lg px-4 py-3">
+                    <p className="text-sm text-purple-800 font-medium">Your request will be reviewed by {selected.companyName}'s team.</p>
+                    <p className="text-xs text-purple-600 mt-1">Once approved, you'll receive portal credentials from the client's admin.</p>
+                  </div>
+                );
+              } else {
+                return (
+                  <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
+                    <p className="text-sm text-blue-800 font-medium">Your request will be reviewed by the TradeNXT team.</p>
+                    <p className="text-xs text-blue-600 mt-1">Once approved, you'll receive portal credentials within 2–3 business days.</p>
+                  </div>
+                );
+              }
+            })()}
           </div>
 
           {/* Section 1 — Company Information */}
