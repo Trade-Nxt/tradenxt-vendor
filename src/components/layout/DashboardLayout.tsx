@@ -127,7 +127,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       </aside>
 
       {/* Main Content */}
-      <div className="lg:pl-52">
+      <div className="lg:pl-52 min-h-screen flex flex-col">
         {/* Top Bar */}
         <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
           <div className="flex items-center justify-between px-4 py-3">
@@ -168,7 +168,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </header>
 
         {/* Page Content */}
-        <main className="p-3 lg:p-6">
+        <main className="p-3 lg:p-6 flex-1">
           <div className="max-w-7xl mx-auto">
             {children}
           </div>
