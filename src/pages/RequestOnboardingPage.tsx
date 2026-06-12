@@ -71,9 +71,7 @@ const schema = z.object({
 
 interface Category { _id: string; name: string; }
 
-const API_BASE = import.meta.env.DEV
-  ? 'http://localhost:5000/api/v1'
-  : (import.meta.env.VITE_API_BASE_URL || 'https://tradenxt-server.azurewebsites.net/api/v1');
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent text-sm';
 const errInputCls = 'w-full px-3 py-2 border border-red-400 rounded-lg focus:ring-2 focus:ring-red-400 focus:border-transparent text-sm';
