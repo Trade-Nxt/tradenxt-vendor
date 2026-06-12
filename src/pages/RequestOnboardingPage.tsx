@@ -21,6 +21,7 @@ const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
 const schema = z.object({
   companyInfo: z.object({
     companyName:     z.string().min(1, 'Company name is required'),
+    brandName:       z.string().optional(),
     gstNumber:       z.string().optional(),
     panNumber:       z.string().optional(),
     businessType:    z.enum(['manufacturer','trader','distributor','service_provider'], {
@@ -288,6 +289,12 @@ export default function RequestOnboardingPage() {
                   <FieldWrap label="Company Name" required error={errors.companyInfo?.companyName?.message}>
                     <input {...register('companyInfo.companyName')} placeholder="e.g. Acme Suppliers Pvt Ltd"
                       className={errors.companyInfo?.companyName ? errInputCls : inputCls} />
+                  </FieldWrap>
+                </div>
+                <div className="md:col-span-2">
+                  <FieldWrap label="Brand name">
+                    <input {...register('companyInfo.brandName')} placeholder="Enter brand or trade name (optional)"
+                      className={inputCls} />
                   </FieldWrap>
                 </div>
                 <FieldWrap label="Business Type" required error={errors.companyInfo?.businessType?.message}>
