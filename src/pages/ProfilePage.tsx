@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Building2, Mail, MapPin, FileText, Edit2, Save, X, User, UserPlus, KeyRound } from 'lucide-react';
+import { Building2, Mail, MapPin, FileText, Edit2, Save, X, User, UserPlus, KeyRound, Clock } from 'lucide-react';
 import orderService from '../services/orderService';
 import api from '../services/api';
 import { useAuthStore } from '../stores/authStore';
@@ -96,6 +96,16 @@ export default function ProfilePage() {
   const [saveError, setSaveError] = useState('');
   const [saveSuccess, setSaveSuccess] = useState('');
 
+  // TAT state
+  const [tatData, setTatData] = useState<{ vendorSpecific: any[]; platformDefaults: any[] }>({ vendorSpecific: [], platformDefaults: [] });
+  const [tatRequests, setTatRequests] = useState<any[]>([]);
+  const [tatLoading, setTatLoading] = useState(false);
+  const [tatReqDest, setTatReqDest] = useState('');
+  const [tatReqDays, setTatReqDays] = useState('');
+  const [tatReqError, setTatReqError] = useState('');
+  const [tatReqSuccess, setTatReqSuccess] = useState('');
+  const [tatReqSubmitting, setTatReqSubmitting] = useState(false);
+
   useEffect(() => { fetchProfile(); }, []);
 
   const fetchProfile = async () => {
@@ -113,6 +123,24 @@ export default function ProfilePage() {
       setLoading(false);
     }
   };
+
+  const fetchTAT = async () => {
+    setTatLoading(true);
+    try {
+      const [myTatRes, reqRes] = await Promise.all([
+        api.get('/tat/vendor/my-tat'),
+        api.get('/tat/vendor/requests')
+      ]);
+      setTatData(myTatRes.data.data || { vendorSpecific: [], platformDefaults: [] });
+      setTatRequests(reqRes.data.data || []);
+    } catch {
+      // silently ignore
+    } finally {
+      setTatLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchTAT(); }, []);
 
   const handleCancel = () => {
     if (!profile) return;
@@ -140,6 +168,30 @@ export default function ProfilePage() {
       setSaveError(error.response?.data?.error || 'Failed to update profile');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSubmitTATRequest = async () => {
+    setTatReqError('');
+    setTatReqSuccess('');
+    if (!tatReqDest.trim() || !tatReqDays) {
+      setTatReqError('Both fields are required.');
+      return;
+    }
+    setTatReqSubmitting(true);
+    try {
+      await api.post('/tat/vendor/requests', {
+        destinationCity: tatReqDest.trim(),
+        requestedTatDays: Number(tatReqDays)
+      });
+      setTatReqSuccess('Request submitted successfully.');
+      setTatReqDest('');
+      setTatReqDays('');
+      fetchTAT();
+    } catch (error: any) {
+      setTatReqError(error.response?.data?.error || 'Failed to submit request.');
+    } finally {
+      setTatReqSubmitting(false);
     }
   };
 
@@ -240,7 +292,6 @@ export default function ProfilePage() {
             {saveError && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">{saveError}</div>}
             {saveSuccess && <div className="bg-green-50 border border-green-200 text-green-700 px-3 py-2 rounded-lg text-sm">{saveSuccess}</div>}
 
-            {/* Primary Contact */}
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-3">
                 <div className="w-6 h-6 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0">
@@ -301,7 +352,6 @@ export default function ProfilePage() {
               )}
             </div>
 
-            {/* Registered Address */}
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-3">
                 <div className="w-6 h-6 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0">
@@ -338,7 +388,6 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {/* Warehouse Address */}
             <div className="border-t border-gray-100 pt-5">
               <div className="flex items-center gap-2 mb-3">
                 <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
@@ -389,7 +438,6 @@ export default function ProfilePage() {
           {/* Bank Details */}
           <div className="bg-white rounded-lg shadow p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">Bank Details</h2>
-
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm text-gray-600 mb-1">Account Name</label>
@@ -517,6 +565,155 @@ export default function ProfilePage() {
                 </div>
               );
             })()}
+          </div>
+
+          {/* ── City-wise TAT ── */}
+          <div className="bg-white rounded-lg shadow p-6 space-y-5">
+            <div className="flex items-center gap-2">
+              <Clock size={20} className="text-gray-500" />
+              <div>
+                <h2 className="text-lg font-semibold text-gray-900">City-wise TAT</h2>
+                <p className="text-sm text-gray-500">Your guaranteed delivery times per city</p>
+              </div>
+            </div>
+
+            {tatLoading ? (
+              <div className="flex justify-center py-6">
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-yellow-500" />
+              </div>
+            ) : (
+              <>
+                {/* Sub-section A1 — Vendor-specific TAT */}
+                <div>
+                  <p className="text-sm font-semibold text-gray-700 mb-2">Your configured TAT</p>
+                  {tatData.vendorSpecific.length === 0 ? (
+                    <p className="text-sm text-gray-400 italic">No TAT configured yet. Submit a request below.</p>
+                  ) : (
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-gray-100">
+                          {['Destination City', 'TAT Days', 'Status'].map(h => (
+                            <th key={h} className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wide pb-2 pr-4">{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {tatData.vendorSpecific.map(r => (
+                          <tr key={r._id} className="border-b border-gray-50 last:border-0">
+                            <td className="py-2 pr-4 font-medium text-gray-800">{r.destinationCity}</td>
+                            <td className="py-2 pr-4">{r.tatDays} day{r.tatDays !== 1 ? 's' : ''}</td>
+                            <td className="py-2">
+                              <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700">Active</span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+
+                {/* Sub-section A2 — Platform defaults */}
+                {tatData.platformDefaults.length > 0 && (
+                  <div>
+                    <p className="text-xs text-gray-500 mb-2">These apply when no vendor-specific TAT is set for a route</p>
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-gray-100">
+                          {['Destination City', 'TAT Days'].map(h => (
+                            <th key={h} className="text-left text-xs font-semibold text-gray-400 uppercase tracking-wide pb-2 pr-4">{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {tatData.platformDefaults.map(r => (
+                          <tr key={r._id} className="border-b border-gray-50 last:border-0 text-gray-500">
+                            <td className="py-2 pr-4">{r.destinationCity}</td>
+                            <td className="py-2">{r.tatDays} day{r.tatDays !== 1 ? 's' : ''}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {/* Sub-section B — Request new TAT */}
+                <div className="border-t border-gray-100 pt-4">
+                  <p className="text-sm font-semibold text-gray-700 mb-3">Request new TAT</p>
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-sm text-gray-600 mb-1">Destination City *</label>
+                      <input
+                        type="text"
+                        value={tatReqDest}
+                        onChange={e => setTatReqDest(e.target.value)}
+                        placeholder="e.g. Mumbai"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                      />
+                      <p className="text-xs text-gray-400 mt-1">Must be one of your serviceable cities</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm text-gray-600 mb-1">TAT Days *</label>
+                      <input
+                        type="number"
+                        min={1}
+                        value={tatReqDays}
+                        onChange={e => setTatReqDays(e.target.value)}
+                        placeholder="e.g. 3"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                      />
+                      <p className="text-xs text-gray-400 mt-1">Number of days from your warehouse to this city</p>
+                    </div>
+                    {tatReqError && <p className="text-sm text-red-600">{tatReqError}</p>}
+                    {tatReqSuccess && <p className="text-sm text-green-600">{tatReqSuccess}</p>}
+                    <button
+                      onClick={handleSubmitTATRequest}
+                      disabled={tatReqSubmitting}
+                      className="px-4 py-2 bg-yellow-500 text-black rounded-lg text-sm font-medium hover:bg-yellow-600 transition-colors disabled:opacity-50"
+                    >
+                      {tatReqSubmitting ? 'Submitting…' : 'Submit TAT request'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Sub-section C — My TAT requests */}
+                <div className="border-t border-gray-100 pt-4">
+                  <p className="text-sm font-semibold text-gray-700 mb-3">My TAT requests</p>
+                  {tatRequests.length === 0 ? (
+                    <p className="text-sm text-gray-400 italic">No requests submitted yet.</p>
+                  ) : (
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-gray-100">
+                          {['Destination City', 'Requested Days', 'Submitted On', 'Status', 'Review Note'].map(h => (
+                            <th key={h} className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wide pb-2 pr-3">{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {tatRequests.map(r => (
+                          <tr key={r._id} className="border-b border-gray-50 last:border-0">
+                            <td className="py-2.5 pr-3 font-medium text-gray-800">{r.destinationCity}</td>
+                            <td className="py-2.5 pr-3">{r.requestedTatDays} day{r.requestedTatDays !== 1 ? 's' : ''}</td>
+                            <td className="py-2.5 pr-3 text-gray-500">{new Date(r.createdAt).toLocaleDateString('en-IN')}</td>
+                            <td className="py-2.5 pr-3">
+                              <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                                r.status === 'pending' ? 'bg-amber-100 text-amber-700' :
+                                r.status === 'approved' ? 'bg-green-100 text-green-700' :
+                                'bg-red-100 text-red-600'
+                              }`}>
+                                {r.status === 'pending' ? 'Awaiting review' :
+                                 r.status === 'approved' ? 'Approved — now active' : 'Rejected'}
+                              </span>
+                            </td>
+                            <td className="py-2.5 text-gray-500 text-xs">{r.reviewNote || '—'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              </>
+            )}
           </div>
 
           {/* Documents */}
