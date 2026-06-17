@@ -43,14 +43,14 @@ export default function DashboardPage() {
 
   const statCards = [
     { title: 'Total Orders', value: totalOrders, icon: Package, textColor: 'text-blue-600', bgColor: 'bg-blue-50' },
-    { title: 'Pending Action', value: pendingOrders, icon: Clock, textColor: 'text-yellow-600', bgColor: 'bg-yellow-50', urgent: true },
+    { title: 'Pending Action', value: pendingOrders, icon: Clock, textColor: 'text-violet-600', bgColor: 'bg-violet-50', urgent: true },
     { title: 'In Progress', value: inProgressOrders, icon: Truck, textColor: 'text-purple-600', bgColor: 'bg-purple-50' },
     { title: 'Completed', value: completedOrders, icon: CheckCircle, textColor: 'text-green-600', bgColor: 'bg-green-50' },
   ];
 
   const getStatusBadge = (status: string) => {
     const styles: Record<string, string> = {
-      pending: 'bg-yellow-100 text-yellow-800',
+      pending: 'bg-violet-100 text-violet-800',
       acknowledged: 'bg-blue-100 text-blue-800',
       accepted: 'bg-green-100 text-green-800',
       packing: 'bg-purple-100 text-purple-800',
@@ -64,7 +64,7 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500"></div>
+        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500"></div>
       </div>
     );
   }
@@ -72,11 +72,11 @@ export default function DashboardPage() {
   return (
     <div className="space-y-4">
       {/* Welcome Header */}
-      <div className="bg-gradient-to-r from-yellow to-yellow-dark rounded-xl p-5 text-black shadow-lg">
-        <h1 className="text-2xl font-bold mb-1">
+      <div className="rounded-xl p-5 shadow-lg" style={{ background: 'linear-gradient(135deg, hsl(255,60%,14%) 0%, hsl(267,65%,18%) 100%)', border: '1px solid rgba(134,59,255,0.2)' }}>
+        <h1 className="text-2xl font-bold mb-1" style={{ color: 'rgba(255,255,255,0.92)' }}>
           Welcome back, {user?.firstName || 'Vendor'}! 👋
         </h1>
-        <p className="text-black/80 text-base">
+        <p className="text-base" style={{ color: 'rgba(196,160,255,0.6)' }}>
           Here's what's happening with your orders today
         </p>
       </div>
@@ -86,7 +86,7 @@ export default function DashboardPage() {
         {statCards.map((stat, index) => (
           <div
             key={index}
-            className={`bg-white rounded-lg shadow-sm border border-gray-200 p-4 hover:shadow-md transition-shadow duration-200 ${stat.urgent ? 'ring-2 ring-yellow-500' : ''}`}
+            className={`bg-white rounded-lg shadow-sm border border-gray-200 p-4 hover:shadow-md transition-shadow duration-200 ${stat.urgent ? 'ring-2 ring-violet-500' : ''}`}
           >
             <div className="flex items-center justify-between">
               <div>
@@ -98,7 +98,7 @@ export default function DashboardPage() {
               </div>
             </div>
             {stat.urgent && pendingOrders > 0 && (
-              <div className="mt-3 flex items-center gap-1.5 text-xs text-yellow-600 font-medium">
+              <div className="mt-3 flex items-center gap-1.5 text-xs text-violet-600 font-medium">
                 <AlertCircle className="w-3.5 h-3.5" />
                 Requires immediate attention
               </div>
@@ -126,8 +126,8 @@ export default function DashboardPage() {
               <p className="text-xs text-gray-600 mb-0.5">Average Rating</p>
               <p className="text-3xl font-bold text-gray-900">{stats?.performance?.averageRating?.toFixed(1) || 0}/5.0</p>
             </div>
-            <div className="bg-yellow-50 p-3 rounded-xl">
-              <TrendingUp className="w-6 h-6 text-yellow-600" />
+            <div className="bg-violet-50 p-3 rounded-xl">
+              <TrendingUp className="w-6 h-6 text-violet-600" />
             </div>
           </div>
         </div>
@@ -139,7 +139,8 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <button
             onClick={() => navigate('/orders')}
-            className="px-3 py-3 bg-yellow-500 text-black rounded-lg font-medium hover:bg-yellow-600 transition-all duration-200 text-left flex items-center gap-2.5 text-sm"
+            className="px-3 py-3 rounded-lg font-medium transition-all duration-200 text-left flex items-center gap-2.5 text-sm"
+            style={{ background: 'linear-gradient(135deg, #863bff, #7014ff)', color: '#fff', boxShadow: '0 4px 14px rgba(134,59,255,0.3)' }}
           >
             <Package className="w-4 h-4" />
             <span>View Pending Orders</span>
@@ -153,7 +154,8 @@ export default function DashboardPage() {
           </button>
           <button
             onClick={() => navigate('/performance')}
-            className="px-3 py-3 border-2 border-yellow-500 text-yellow-600 rounded-lg font-medium hover:bg-yellow-500 hover:text-black transition-all duration-200 text-left flex items-center gap-2.5 text-sm"
+            className="px-3 py-3 rounded-lg font-medium transition-all duration-200 text-left flex items-center gap-2.5 text-sm"
+            style={{ border: '1.5px solid rgba(134,59,255,0.5)', color: '#a066ff', background: 'rgba(134,59,255,0.07)' }}
           >
             <TrendingUp className="w-4 h-4" />
             <span>View Performance</span>
@@ -174,7 +176,7 @@ export default function DashboardPage() {
                 onClick={() => navigate(`/orders/${order._id}`)}
                 className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors"
               >
-                <div className="w-10 h-10 bg-yellow-400 rounded-full flex items-center justify-center">
+                <div className="w-10 h-10 bg-violet-600 rounded-full flex items-center justify-center">
                   <Package className="w-5 h-5 text-black" />
                 </div>
                 <div className="flex-1">

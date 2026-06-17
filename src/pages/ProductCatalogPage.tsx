@@ -72,9 +72,9 @@ export default function ProductCatalogPage() {
 
       {/* Upload Section */}
       <div className="bg-white rounded-lg shadow p-8 mb-6">
-        <label className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-8 cursor-pointer hover:border-yellow-500 transition-colors">
+        <label className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-8 cursor-pointer hover:border-violet-500 transition-colors">
           {uploading ? (
-            <Loader2 className="w-12 h-12 text-yellow-500 animate-spin mb-3" />
+            <Loader2 className="w-12 h-12 text-violet-500 animate-spin mb-3" />
           ) : (
             <Upload className="w-12 h-12 text-gray-400 mb-3" />
           )}
@@ -102,7 +102,7 @@ export default function ProductCatalogPage() {
 
         {loading ? (
           <div className="text-center py-12">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500" />
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500" />
             <p className="mt-2 text-gray-600">Loading...</p>
           </div>
         ) : uploads.length === 0 ? (

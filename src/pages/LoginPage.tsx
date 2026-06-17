@@ -4,14 +4,20 @@ import { useAuthStore } from '../stores/authStore';
 import { Lock, User, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import tradenxtLogo from '../assets/tradenxt-logo.svg';
 
-export default function LoginPage() {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+const PAGE_BG   = 'linear-gradient(135deg, hsl(230,55%,6%) 0%, hsl(255,60%,10%) 50%, hsl(267,65%,13%) 100%)';
+const CARD_BG   = 'rgba(255,255,255,0.04)';
+const BTN_BG    = 'linear-gradient(135deg, #863bff, #7014ff)';
+const BTN_HOVER = 'linear-gradient(135deg, #9a52ff, #863bff)';
 
-  const login = useAuthStore((state) => state.login);
+export default function LoginPage() {
+  const [username,    setUsername]    = useState('');
+  const [password,    setPassword]    = useState('');
+  const [showPwd,     setShowPwd]     = useState(false);
+  const [loading,     setLoading]     = useState(false);
+  const [error,       setError]       = useState('');
+  const [btnHover,    setBtnHover]    = useState(false);
+
+  const login    = useAuthStore((state) => state.login);
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -29,107 +35,166 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-yellow via-yellow-light to-yellow-dark flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center bg-black rounded-2xl mb-4 shadow-lg px-8 py-5">
-            <img src={tradenxtLogo} alt="TradeNXT" className="h-14 w-auto object-contain" />
+    <div style={{ minHeight: '100vh', background: PAGE_BG, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px', position: 'relative', overflow: 'hidden' }}>
+
+      {/* Background glow blobs */}
+      <div style={{ position: 'absolute', width: 500, height: 500, borderRadius: '50%', background: 'radial-gradient(circle, rgba(134,59,255,0.12) 0%, transparent 70%)', top: '-100px', left: '-100px', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(71,191,255,0.08) 0%, transparent 70%)', bottom: '-80px', right: '-80px', pointerEvents: 'none' }} />
+
+      <div style={{ width: '100%', maxWidth: 420, position: 'relative', zIndex: 1 }}>
+
+        {/* Logo + heading */}
+        <div style={{ textAlign: 'center', marginBottom: 32 }}>
+          <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+            <img src={tradenxtLogo} alt="TradeNXT" style={{ height: 52, width: 'auto', objectFit: 'contain' }} />
           </div>
-          <h1 className="text-3xl font-bold text-black mb-2">TradeNXT Vendor Portal</h1>
-          <p className="text-black/80">Sign in to manage your orders</p>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'rgba(255,255,255,0.92)', letterSpacing: '-0.3px', marginBottom: 6 }}>
+            Vendor Portal
+          </h1>
+          <p style={{ fontSize: 13, color: 'rgba(196,160,255,0.55)' }}>
+            Sign in to manage your orders &amp; fulfillment
+          </p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-2xl p-8">
-          <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Card */}
+        <div style={{
+          background: CARD_BG,
+          borderRadius: 16,
+          border: '1px solid rgba(134,59,255,0.2)',
+          backdropFilter: 'blur(16px)',
+          boxShadow: '0 24px 64px rgba(0,0,0,0.4), 0 0 0 1px rgba(134,59,255,0.08)',
+          padding: '32px 28px',
+        }}>
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+
+            {/* Error */}
             {error && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-                <p className="text-sm text-red-800">{error}</p>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 14px', borderRadius: 8, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)' }}>
+                <AlertCircle style={{ width: 15, height: 15, color: '#f87171', flexShrink: 0, marginTop: 1 }} />
+                <p style={{ fontSize: 13, color: '#fca5a5', margin: 0 }}>{error}</p>
               </div>
             )}
 
-            <div>
-              <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-2">
-                Username
+            {/* Username */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.55)', letterSpacing: '0.04em' }}>
+                USERNAME
               </label>
-              <div className="relative">
-                <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <div style={{ position: 'relative' }}>
+                <User style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', width: 15, height: 15, color: 'rgba(196,160,255,0.4)' }} />
                 <input
-                  id="username"
                   type="text"
                   value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  onChange={e => setUsername(e.target.value)}
                   placeholder="e.g. acme-Ven0001"
                   required
                   disabled={loading}
                   autoComplete="username"
+                  style={{
+                    width: '100%', padding: '10px 12px 10px 36px',
+                    background: 'rgba(255,255,255,0.05)',
+                    border: '1px solid rgba(134,59,255,0.25)',
+                    borderRadius: 8, fontSize: 13,
+                    color: 'rgba(255,255,255,0.85)',
+                    outline: 'none', boxSizing: 'border-box',
+                  }}
+                  onFocus={e => (e.target.style.border = '1px solid rgba(134,59,255,0.7)')}
+                  onBlur={e => (e.target.style.border = '1px solid rgba(134,59,255,0.25)')}
                 />
               </div>
             </div>
 
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                Password
+            {/* Password */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.55)', letterSpacing: '0.04em' }}>
+                PASSWORD
               </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <div style={{ position: 'relative' }}>
+                <Lock style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', width: 15, height: 15, color: 'rgba(196,160,255,0.4)' }} />
                 <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
+                  type={showPwd ? 'text' : 'password'}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-2 pl-10 pr-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  onChange={e => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
                   disabled={loading}
+                  style={{
+                    width: '100%', padding: '10px 38px 10px 36px',
+                    background: 'rgba(255,255,255,0.05)',
+                    border: '1px solid rgba(134,59,255,0.25)',
+                    borderRadius: 8, fontSize: 13,
+                    color: 'rgba(255,255,255,0.85)',
+                    outline: 'none', boxSizing: 'border-box',
+                  }}
+                  onFocus={e => (e.target.style.border = '1px solid rgba(134,59,255,0.7)')}
+                  onBlur={e => (e.target.style.border = '1px solid rgba(134,59,255,0.25)')}
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(p => !p)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  onClick={() => setShowPwd(p => !p)}
+                  style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.3)', padding: 2 }}
                 >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  {showPwd ? <EyeOff style={{ width: 14, height: 14 }} /> : <Eye style={{ width: 14, height: 14 }} />}
                 </button>
               </div>
             </div>
 
+            {/* Submit */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full px-4 py-3 bg-yellow-500 text-black rounded-lg font-semibold hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-lg"
+              onMouseEnter={() => setBtnHover(true)}
+              onMouseLeave={() => setBtnHover(false)}
+              style={{
+                padding: '12px',
+                background: loading ? 'rgba(134,59,255,0.4)' : btnHover ? BTN_HOVER : BTN_BG,
+                border: 'none', borderRadius: 8,
+                color: '#fff', fontWeight: 700, fontSize: 14,
+                cursor: loading ? 'not-allowed' : 'pointer',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                marginTop: 4,
+                boxShadow: loading ? 'none' : '0 4px 20px rgba(134,59,255,0.35)',
+                transition: 'all 0.2s',
+              }}
             >
               {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <div className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full animate-spin" />
-                  Signing in...
-                </span>
-              ) : (
-                'Sign In'
-              )}
+                <>
+                  <span style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', display: 'inline-block', animation: 'spin 0.7s linear infinite' }} />
+                  Signing in…
+                </>
+              ) : 'Sign In'}
             </button>
           </form>
 
-          <div className="mt-6 text-center space-y-2">
-            <p className="text-sm text-gray-600">
+          {/* Links */}
+          <div style={{ marginTop: 20, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.3)', margin: 0 }}>
               Need help?{' '}
-              <a href="mailto:vendor-support@tradenxt.com" className="text-yellow hover:text-yellow-dark font-medium">
-                Contact Support
-              </a>
+              <a href="mailto:vendor-support@tradenxt.com"
+                style={{ color: '#a066ff', fontWeight: 600, textDecoration: 'none' }}
+                onMouseEnter={e => (e.currentTarget.style.color = '#c4a0ff')}
+                onMouseLeave={e => (e.currentTarget.style.color = '#a066ff')}
+              >Contact Support</a>
             </p>
-            <p className="text-sm text-gray-500">
+            <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.3)', margin: 0 }}>
               New vendor?{' '}
-              <Link to="/request-onboarding" className="text-yellow-600 hover:text-yellow-700 font-semibold underline">
-                Request to Onboard
-              </Link>
+              <Link to="/request-onboarding"
+                style={{ color: '#47bfff', fontWeight: 600, textDecoration: 'none' }}
+                onMouseEnter={e => (e.currentTarget.style.color = '#93deff')}
+                onMouseLeave={e => (e.currentTarget.style.color = '#47bfff')}
+              >Request to Onboard</Link>
             </p>
           </div>
         </div>
 
-        <div className="text-center mt-6">
-          <p className="text-sm text-black/60">TradeNXT Vendor Portal v1.0.0</p>
-        </div>
+        {/* Version tag */}
+        <p style={{ textAlign: 'center', marginTop: 20, fontSize: 11, color: 'rgba(255,255,255,0.18)' }}>
+          TradeNXT Vendor Portal v1.0.0
+        </p>
       </div>
+
+      {/* Spin keyframe */}
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 }

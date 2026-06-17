@@ -69,7 +69,7 @@ export default function HelpSupportPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/dashboard')}>
             <img src={tradenxtLogo} alt="TradeNXT" className="h-8 w-auto object-contain" />
-            <span className="text-yellow-400 text-xs font-semibold">Vendor Portal</span>
+            <span className="text-violet-400 text-xs font-semibold">Vendor Portal</span>
           </div>
           <button
             onClick={() => navigate(-1)}
@@ -86,7 +86,7 @@ export default function HelpSupportPage() {
           {/* ── LEFT INFO PANEL ── */}
           <div className="lg:col-span-2 space-y-6">
             <div>
-              <div className="inline-flex items-center gap-2 bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 text-[11px] font-semibold px-3 py-1.5 rounded-full mb-4">
+              <div className="inline-flex items-center gap-2 bg-violet-600/10 border border-violet-400/30 text-violet-400 text-[11px] font-semibold px-3 py-1.5 rounded-full mb-4">
                 <HelpCircle className="w-3 h-3" /> Support Center
               </div>
               <h1 className="text-2xl lg:text-3xl font-bold text-white leading-snug mb-2">
@@ -105,13 +105,13 @@ export default function HelpSupportPage() {
                 { icon: MapPin, label: 'Visit Us',  value: 'JMD Megapolis, Sohna Road, Sector 48, Gurgaon 122018', href: undefined },
               ].map(({ icon: Icon, label, value, href }) => (
                 <div key={label} className="flex items-start gap-3 bg-gray-900 border border-gray-800 rounded-xl p-4">
-                  <div className="w-8 h-8 rounded-lg bg-yellow-400/10 border border-yellow-400/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <Icon className="w-4 h-4 text-yellow-400" />
+                  <div className="w-8 h-8 rounded-lg bg-violet-600/10 border border-violet-400/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <Icon className="w-4 h-4 text-violet-400" />
                   </div>
                   <div>
                     <p className="text-[11px] text-gray-500 uppercase tracking-widest font-semibold mb-0.5">{label}</p>
                     {href
-                      ? <a href={href} className="text-sm text-gray-300 hover:text-yellow-400 transition-colors">{value}</a>
+                      ? <a href={href} className="text-sm text-gray-300 hover:text-violet-400 transition-colors">{value}</a>
                       : <p className="text-sm text-gray-300 leading-relaxed">{value}</p>
                     }
                   </div>
@@ -120,9 +120,9 @@ export default function HelpSupportPage() {
             </div>
 
             {/* Response time badge */}
-            <div className="flex items-center gap-2 bg-yellow-400/10 border border-yellow-400/20 rounded-xl px-4 py-3">
-              <span className="w-2 h-2 rounded-full bg-yellow-400 animate-pulse flex-shrink-0" />
-              <p className="text-xs text-yellow-300 font-medium">Typical response time: within 24 business hours</p>
+            <div className="flex items-center gap-2 bg-violet-600/10 border border-violet-400/20 rounded-xl px-4 py-3">
+              <span className="w-2 h-2 rounded-full bg-violet-600 animate-pulse flex-shrink-0" />
+              <p className="text-xs text-violet-300 font-medium">Typical response time: within 24 business hours</p>
             </div>
           </div>
 
@@ -133,8 +133,8 @@ export default function HelpSupportPage() {
               {submitted ? (
                 /* ── SUCCESS STATE ── */
                 <div className="flex flex-col items-center text-center py-10">
-                  <div className="w-16 h-16 rounded-full bg-yellow-400/10 border border-yellow-400/30 flex items-center justify-center mb-5">
-                    <CheckCircle2 className="w-8 h-8 text-yellow-400" />
+                  <div className="w-16 h-16 rounded-full bg-violet-600/10 border border-violet-400/30 flex items-center justify-center mb-5">
+                    <CheckCircle2 className="w-8 h-8 text-violet-400" />
                   </div>
                   <h2 className="text-xl font-bold text-white mb-2">Request Submitted!</h2>
                   <p className="text-gray-400 text-sm max-w-sm mb-6">
@@ -149,7 +149,7 @@ export default function HelpSupportPage() {
                     </button>
                     <button
                       onClick={() => navigate('/dashboard')}
-                      className="px-5 py-2 bg-yellow-400 text-black text-sm font-bold rounded-xl hover:bg-yellow-300 transition-all"
+                      className="px-5 py-2 bg-violet-600 text-black text-sm font-bold rounded-xl hover:bg-violet-300 transition-all"
                     >
                       Back to Dashboard
                     </button>
@@ -165,7 +165,7 @@ export default function HelpSupportPage() {
                     {fields.map(({ key, label, placeholder, type, multiline }) => (
                       <div key={key} className={multiline ? 'sm:col-span-2' : ''}>
                         <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">
-                          {label} {key !== 'address' && <span className="text-yellow-400">*</span>}
+                          {label} {key !== 'address' && <span className="text-violet-400">*</span>}
                         </label>
                         {multiline ? (
                           <textarea
@@ -177,7 +177,7 @@ export default function HelpSupportPage() {
                             className={`w-full bg-black border rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 outline-none resize-none transition-all focus:bg-gray-950 ${
                               errors[key]
                                 ? 'border-red-500/60 focus:border-red-500'
-                                : 'border-gray-700 focus:border-yellow-400/60'
+                                : 'border-gray-700 focus:border-violet-400/60'
                             }`}
                           />
                         ) : (
@@ -190,7 +190,7 @@ export default function HelpSupportPage() {
                             className={`w-full bg-black border rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition-all focus:bg-gray-950 ${
                               errors[key]
                                 ? 'border-red-500/60 focus:border-red-500'
-                                : 'border-gray-700 focus:border-yellow-400/60'
+                                : 'border-gray-700 focus:border-violet-400/60'
                             }`}
                           />
                         )}
@@ -204,7 +204,7 @@ export default function HelpSupportPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="mt-6 w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold bg-yellow-400 text-black hover:bg-yellow-300 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="mt-6 w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold bg-violet-600 text-black hover:bg-violet-300 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {submitting ? (
                       <>

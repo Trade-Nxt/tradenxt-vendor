@@ -62,7 +62,7 @@ export default function ShipmentsPage() {
       case 'dispatched':
         return <Truck className="text-blue-600" size={20} />;
       case 'in_transit':
-        return <Truck className="text-yellow-600" size={20} />;
+        return <Truck className="text-violet-600" size={20} />;
       case 'out_for_delivery':
         return <MapPin className="text-orange-600" size={20} />;
       case 'delivered':
@@ -77,7 +77,7 @@ export default function ShipmentsPage() {
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
       dispatched: 'bg-blue-100 text-blue-800',
-      in_transit: 'bg-yellow-100 text-yellow-800',
+      in_transit: 'bg-violet-100 text-violet-800',
       out_for_delivery: 'bg-orange-100 text-orange-800',
       delivered: 'bg-green-100 text-green-800',
       failed: 'bg-red-100 text-red-800',
@@ -120,7 +120,7 @@ export default function ShipmentsPage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                   activeTab === tab.id
-                    ? 'border-yellow-500 text-yellow-600'
+                    ? 'border-violet-500 text-violet-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
@@ -142,7 +142,7 @@ export default function ShipmentsPage() {
               placeholder="Search by shipment or tracking number..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
             />
           </div>
         </div>
@@ -151,7 +151,7 @@ export default function ShipmentsPage() {
       {/* Shipments List */}
       {loading ? (
         <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500"></div>
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500"></div>
           <p className="mt-2 text-gray-600">Loading shipments...</p>
         </div>
       ) : filteredShipments.length === 0 ? (
@@ -243,7 +243,7 @@ export default function ShipmentsPage() {
                 </div>
 
                 <div className="ml-4">
-                  <button className="px-4 py-2 bg-yellow-500 text-black rounded-lg hover:bg-yellow-600 transition-colors font-medium">
+                  <button className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors font-medium">
                     Track
                   </button>
                 </div>

@@ -74,7 +74,7 @@ interface Category { _id: string; name: string; }
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
-const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent text-sm';
+const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent text-sm';
 const errInputCls = 'w-full px-3 py-2 border border-red-400 rounded-lg focus:ring-2 focus:ring-red-400 focus:border-transparent text-sm';
 
 // ── helpers defined OUTSIDE component so React doesn't remount them ──
@@ -210,7 +210,7 @@ export default function RequestOnboardingPage() {
             Our team will review it within <strong>2–3 business days</strong>.
             You'll receive an email at <strong>{submittedEmail}</strong> with next steps.
           </p>
-          <a href="/login" className="inline-block mt-2 px-6 py-2 bg-yellow-500 text-black rounded-lg font-semibold hover:bg-yellow-600 transition-colors">
+          <a href="/login" className="inline-block mt-2 px-6 py-2 bg-violet-600 text-white rounded-lg font-semibold hover:bg-violet-700 transition-colors">
             Back to Login
           </a>
         </div>
@@ -222,12 +222,12 @@ export default function RequestOnboardingPage() {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-black text-white py-4 px-6 flex items-center gap-3">
-        <div className="w-9 h-9 bg-yellow-500 rounded-lg flex items-center justify-center">
+        <div className="w-9 h-9 bg-violet-500 rounded-lg flex items-center justify-center">
           <Package className="w-5 h-5 text-black" />
         </div>
         <div>
           <h1 className="font-bold text-lg leading-tight">TradeNXT</h1>
-          <p className="text-yellow-400 text-xs">Vendor Onboarding Request</p>
+          <p className="text-violet-400 text-xs">Vendor Onboarding Request</p>
         </div>
       </div>
 
@@ -407,7 +407,7 @@ export default function RequestOnboardingPage() {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
                   <input type="text" placeholder="Search categories..." value={catSearch}
                     onChange={e => setCatSearch(e.target.value)}
-                    className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent" />
+                    className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
                 </div>
                 <div className="border border-gray-200 rounded-lg max-h-56 overflow-y-auto mb-4">
                   {allCategories.length === 0 ? (
@@ -416,10 +416,10 @@ export default function RequestOnboardingPage() {
                     <p className="text-gray-400 text-sm text-center py-6">No categories match your search</p>
                   ) : filteredCats.map(cat => (
                     <label key={cat._id}
-                      className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-gray-50 border-b border-gray-100 last:border-0 ${selectedCatIds.has(cat._id) ? 'bg-yellow-50' : ''}`}>
+                      className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-gray-50 border-b border-gray-100 last:border-0 ${selectedCatIds.has(cat._id) ? 'bg-violet-50' : ''}`}>
                       <input type="checkbox" checked={selectedCatIds.has(cat._id)}
                         onChange={() => toggleCat(cat)}
-                        className="rounded border-gray-300 text-yellow-500 focus:ring-yellow-500" />
+                        className="rounded border-gray-300 text-violet-500 focus:ring-violet-500" />
                       <span className="text-sm text-gray-800">{cat.name}</span>
                     </label>
                   ))}
@@ -442,11 +442,11 @@ export default function RequestOnboardingPage() {
                         <FieldWrap label="Monthly Capacity">
                           <input {...register(`selectedCategories.${idx}.monthlyCapacity.value`)}
                             type="number" min={0} placeholder="e.g. 500"
-                            className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent" />
+                            className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
                         </FieldWrap>
                         <FieldWrap label="Unit">
                           <select {...register(`selectedCategories.${idx}.monthlyCapacity.unit`)}
-                            className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent">
+                            className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent">
                             <option value="units">Units</option>
                             <option value="kg">Kg</option>
                             <option value="litres">Litres</option>
@@ -455,7 +455,7 @@ export default function RequestOnboardingPage() {
                         <FieldWrap label="Lead Time (days)">
                           <input {...register(`selectedCategories.${idx}.leadTimeDays`)}
                             type="number" min={1} defaultValue={7}
-                            className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent" />
+                            className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
                         </FieldWrap>
                       </div>
                     ))}
@@ -465,7 +465,7 @@ export default function RequestOnboardingPage() {
                 {/* Custom / unlisted categories */}
                 <div className="border-t border-gray-100 pt-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <Plus className="h-4 w-4 text-yellow-600" />
+                    <Plus className="h-4 w-4 text-violet-600" />
                     <p className="text-sm font-medium text-gray-700">Don't see your category in the list?</p>
                   </div>
                   <textarea
@@ -508,7 +508,7 @@ export default function RequestOnboardingPage() {
           <div className="bg-white rounded-xl shadow-sm p-6">
             <label className="flex items-start gap-3 cursor-pointer">
               <input {...register('confirmed')} type="checkbox"
-                className="mt-0.5 rounded border-gray-300 text-yellow-500 focus:ring-yellow-500 h-4 w-4 flex-shrink-0" />
+                className="mt-0.5 rounded border-gray-300 text-violet-500 focus:ring-violet-500 h-4 w-4 flex-shrink-0" />
               <span className="text-sm text-gray-700">
                 I confirm that all information provided above is accurate and complete to the best of my knowledge.
               </span>
@@ -522,7 +522,7 @@ export default function RequestOnboardingPage() {
             )}
 
             <button type="submit" disabled={isSubmitting}
-              className="mt-5 w-full py-3 bg-yellow-500 text-black font-semibold rounded-lg hover:bg-yellow-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+              className="mt-5 w-full py-3 bg-violet-600 text-white font-semibold rounded-lg hover:bg-violet-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
               {isSubmitting
                 ? <><div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" /> Submitting...</>
                 : 'Submit Onboarding Request'}

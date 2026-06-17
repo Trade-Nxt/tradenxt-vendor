@@ -81,14 +81,14 @@ export default function NotificationsPage() {
   };
 
   const getNotificationIcon = (type: string) => {
-    if (type.includes('sla')) return <AlertCircle className="text-yellow-600" size={20} />;
+    if (type.includes('sla')) return <AlertCircle className="text-violet-600" size={20} />;
     if (type.includes('accepted') || type.includes('acknowledged')) return <CheckCircle className="text-green-600" size={20} />;
     return <Info className="text-blue-600" size={20} />;
   };
 
   const getNotificationColor = (type: string, isRead: boolean) => {
     if (isRead) return 'bg-gray-50';
-    if (type.includes('sla')) return 'bg-yellow-50';
+    if (type.includes('sla')) return 'bg-violet-50';
     if (type.includes('accepted') || type.includes('acknowledged')) return 'bg-green-50';
     return 'bg-blue-50';
   };
@@ -140,7 +140,7 @@ export default function NotificationsPage() {
             onClick={() => setFilter('all')}
             className={`px-4 py-2 rounded-lg font-medium transition-colors ${
               filter === 'all'
-                ? 'bg-yellow-500 text-black'
+                ? 'bg-violet-600 text-white'
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
@@ -150,7 +150,7 @@ export default function NotificationsPage() {
             onClick={() => setFilter('unread')}
             className={`px-4 py-2 rounded-lg font-medium transition-colors ${
               filter === 'unread'
-                ? 'bg-yellow-500 text-black'
+                ? 'bg-violet-600 text-white'
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
@@ -162,7 +162,7 @@ export default function NotificationsPage() {
       {/* Notifications List */}
       {loading ? (
         <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500"></div>
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500"></div>
           <p className="mt-2 text-gray-600">Loading notifications...</p>
         </div>
       ) : filteredNotifications.length === 0 ? (
@@ -179,7 +179,7 @@ export default function NotificationsPage() {
             <div
               key={notification._id}
               className={`rounded-lg shadow p-4 transition-all ${getNotificationColor(notification.type, notification.isRead)} ${
-                !notification.isRead ? 'border-l-4 border-yellow-500' : ''
+                !notification.isRead ? 'border-l-4 border-violet-500' : ''
               }`}
             >
               <div className="flex items-start justify-between">

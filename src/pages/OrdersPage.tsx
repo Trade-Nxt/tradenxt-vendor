@@ -47,7 +47,7 @@ export default function OrdersPage() {
 
   const getStatusBadge = (status: string) => {
     const styles: Record<string, string> = {
-      pending: 'bg-yellow-100 text-yellow-800',
+      pending: 'bg-violet-100 text-violet-800',
       acknowledged: 'bg-blue-100 text-blue-800',
       accepted: 'bg-green-100 text-green-800',
       rejected: 'bg-red-100 text-red-800',
@@ -67,7 +67,7 @@ export default function OrdersPage() {
   const getSLABadge = (slaStatus: string) => {
     const styles: Record<string, { bg: string; icon: any }> = {
       on_time: { bg: 'bg-green-100 text-green-800', icon: CheckCircle },
-      at_risk: { bg: 'bg-yellow-100 text-yellow-800', icon: Clock },
+      at_risk: { bg: 'bg-violet-100 text-violet-800', icon: Clock },
       breached: { bg: 'bg-red-100 text-red-800', icon: AlertCircle }
     };
 
@@ -129,7 +129,7 @@ export default function OrdersPage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-4 py-2 text-xs font-medium border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'border-yellow-500 text-yellow-600'
+                    ? 'border-violet-500 text-violet-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
@@ -151,13 +151,13 @@ export default function OrdersPage() {
               placeholder="Search by order number..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+              className="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+            className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
           >
             <option value="">All SLA Status</option>
             <option value="on_time">On Time</option>
@@ -170,7 +170,7 @@ export default function OrdersPage() {
       {/* Orders List */}
       {loading ? (
         <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500"></div>
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500"></div>
           <p className="mt-2 text-gray-600">Loading orders...</p>
         </div>
       ) : orders.length === 0 ? (
@@ -225,9 +225,9 @@ export default function OrdersPage() {
                   {/* SLA Timer */}
                   {order.vendorStatus === 'pending' && (
                     <div className="mt-2.5 flex items-center gap-1.5 text-xs">
-                      <Clock size={14} className="text-yellow-600" />
+                      <Clock size={14} className="text-violet-600" />
                       <span className="text-gray-600">
-                        Acknowledge within: <span className="font-medium text-yellow-600">
+                        Acknowledge within: <span className="font-medium text-violet-600">
                           {getTimeRemaining(order.acknowledgmentDeadline)}
                         </span>
                       </span>
@@ -258,7 +258,7 @@ export default function OrdersPage() {
                 </div>
 
                 <div className="ml-3">
-                  <button className="px-3 py-1.5 text-xs bg-yellow-500 text-black rounded-lg hover:bg-yellow-600 transition-colors font-medium">
+                  <button className="px-3 py-1.5 text-xs font-medium text-white rounded-lg" style={{ background: 'linear-gradient(135deg,#863bff,#7014ff)' }}>
                     View Details
                   </button>
                 </div>

@@ -6,35 +6,40 @@ html {
 }
 
 @theme {
-  /* Blinkit-inspired yellow and black theme */
-  --color-primary-50: #fffbeb;
-  --color-primary-100: #fef3c7;
-  --color-primary-200: #fde68a;
-  --color-primary-300: #fcd34d;
-  --color-primary-400: #fbbf24;
-  --color-primary-500: #f59e0b;
-  --color-primary-600: #d97706;
-  --color-primary-700: #b45309;
-  --color-primary-800: #92400e;
-  --color-primary-900: #78350f;
+  /* TradeNXT enterprise purple/violet theme — matches logo identity */
+  --color-primary-50:  #f5f0ff;
+  --color-primary-100: #ede6ff;
+  --color-primary-200: #d9ccff;
+  --color-primary-300: #bb99ff;
+  --color-primary-400: #a066ff;
+  --color-primary-500: #863bff;
+  --color-primary-600: #7014ff;
+  --color-primary-700: #5c00e0;
+  --color-primary-800: #4a00b3;
+  --color-primary-900: #350080;
 
-  --color-dark-50: #f7f7f7;
-  --color-dark-100: #e3e3e3;
-  --color-dark-200: #c8c8c8;
-  --color-dark-300: #a4a4a4;
-  --color-dark-400: #818181;
-  --color-dark-500: #666666;
-  --color-dark-600: #515151;
-  --color-dark-700: #434343;
-  --color-dark-800: #383838;
-  --color-dark-900: #1a1a1a;
+  /* Cyan accent — matches logo highlight */
+  --color-accent-300: #93deff;
+  --color-accent-400: #47bfff;
+  --color-accent-500: #0ea5e9;
 
-  --color-yellow: #f59e0b;
-  --color-yellow-light: #fbbf24;
-  --color-yellow-dark: #d97706;
+  /* Dark surface palette */
+  --color-dark-50:  #f0f0f8;
+  --color-dark-100: #d8d8f0;
+  --color-dark-200: #b0b0d8;
+  --color-dark-300: #8080b8;
+  --color-dark-400: #5a5a90;
+  --color-dark-500: #404070;
+  --color-dark-600: #2e2e58;
+  --color-dark-700: #1e1e3f;
+  --color-dark-800: #13132a;
+  --color-dark-900: #0a0a18;
 
-  --color-black: #1a1a1a;
-  --color-black-light: #383838;
+  /* Aliases used across pages */
+  --color-brand:       #863bff;
+  --color-brand-light: #a066ff;
+  --color-brand-dark:  #7014ff;
+  --color-brand-cyan:  #47bfff;
 
   --font-family-sans: 'Inter', system-ui, sans-serif;
 }
@@ -50,12 +55,12 @@ html {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #f59e0b;
+  background: #863bff;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #d97706;
+  background: #7014ff;
 }
 
 /* Loading Animation */

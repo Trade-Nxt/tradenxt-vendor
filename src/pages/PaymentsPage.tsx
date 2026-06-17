@@ -86,7 +86,7 @@ export default function PaymentsPage() {
         {[
           { label: 'Total Invoiced', value: totals.total, icon: FileText, color: 'text-blue-600', bg: 'bg-blue-50' },
           { label: 'Paid', value: totals.paid, icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-50' },
-          { label: 'Pending', value: totals.pending, icon: Clock, color: 'text-yellow-600', bg: 'bg-yellow-50' },
+          { label: 'Pending', value: totals.pending, icon: Clock, color: 'text-violet-600', bg: 'bg-violet-50' },
           { label: 'Overdue', value: totals.overdue, icon: AlertCircle, color: 'text-red-600', bg: 'bg-red-50' },
         ].map((s, i) => (
           <div key={i} className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 flex items-center gap-3">
@@ -106,7 +106,7 @@ export default function PaymentsPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+          className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
         >
           <option value="">All Status</option>
           <option value="sent">Pending</option>
@@ -118,7 +118,7 @@ export default function PaymentsPage() {
       {/* Payments Table */}
       {loading ? (
         <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500" />
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500" />
           <p className="mt-2 text-gray-600">Loading payments...</p>
         </div>
       ) : payments.length === 0 ? (

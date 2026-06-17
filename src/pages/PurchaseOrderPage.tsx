@@ -38,7 +38,7 @@ export default function PurchaseOrderPage() {
     return (
       <div className="p-6">
         <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500" />
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500" />
           <p className="mt-2 text-gray-600">Loading purchase order...</p>
         </div>
       </div>
@@ -56,8 +56,8 @@ export default function PurchaseOrderPage() {
           Back
         </button>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-          <div className="w-16 h-16 bg-yellow-50 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Clock size={32} className="text-yellow-500" />
+          <div className="w-16 h-16 bg-violet-50 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Clock size={32} className="text-violet-500" />
           </div>
           <h3 className="text-lg font-semibold text-gray-900 mb-2">Purchase Order Not Yet Available</h3>
           <p className="text-gray-600 max-w-sm mx-auto">
@@ -76,7 +76,7 @@ export default function PurchaseOrderPage() {
           <p className="text-gray-600 mb-4">Purchase order not available.</p>
           <button
             onClick={() => navigate(-1)}
-            className="px-4 py-2 bg-yellow-500 text-black rounded-lg hover:bg-yellow-600 transition-colors font-medium"
+            className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors font-medium"
           >
             Go Back
           </button>
@@ -99,7 +99,7 @@ export default function PurchaseOrderPage() {
         </button>
         <button
           onClick={() => window.print()}
-          className="flex items-center gap-2 px-4 py-2 bg-yellow-500 text-black rounded-lg hover:bg-yellow-600 transition-colors font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors font-medium"
         >
           <Printer size={18} />
           Download / Print

@@ -45,7 +45,7 @@ export default function PerformancePage() {
     return (
       <div className="p-6">
         <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500"></div>
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500"></div>
           <p className="mt-2 text-gray-600">Loading performance data...</p>
         </div>
       </div>
@@ -67,13 +67,13 @@ export default function PerformancePage() {
 
   const getRatingColor = (rating: number) => {
     if (rating >= 4.5) return 'text-green-600';
-    if (rating >= 3.5) return 'text-yellow-600';
+    if (rating >= 3.5) return 'text-violet-600';
     return 'text-red-600';
   };
 
   const getOTDColor = (rate: number) => {
     if (rate >= 95) return 'text-green-600';
-    if (rate >= 85) return 'text-yellow-600';
+    if (rate >= 85) return 'text-violet-600';
     return 'text-red-600';
   };
 
@@ -154,7 +154,7 @@ export default function PerformancePage() {
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div
-                  className="bg-yellow-500 h-2 rounded-full"
+                  className="bg-violet-500 h-2 rounded-full"
                   style={{
                     width: `${Math.min((metrics.avgAcknowledgmentTime || 0) / 120 * 100, 100)}%`
                   }}
@@ -239,23 +239,23 @@ export default function PerformancePage() {
       </div>
 
       {/* Performance Tips */}
-      <div className="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+      <div className="mt-6 bg-violet-50 border border-violet-200 rounded-lg p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-3">Performance Tips</h3>
         <ul className="space-y-2 text-sm text-gray-700">
           <li className="flex items-start gap-2">
-            <span className="text-yellow-600 font-bold">•</span>
+            <span className="text-violet-600 font-bold">•</span>
             <span>Acknowledge orders within 2 hours to maintain good SLA compliance</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-yellow-600 font-bold">•</span>
+            <span className="text-violet-600 font-bold">•</span>
             <span>Accept or reject orders within 4 hours of acknowledgment</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-yellow-600 font-bold">•</span>
+            <span className="text-violet-600 font-bold">•</span>
             <span>Maintain on-time delivery rate above 95% for better ratings</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-yellow-600 font-bold">•</span>
+            <span className="text-violet-600 font-bold">•</span>
             <span>Upload all required documents promptly to avoid delays</span>
           </li>
         </ul>

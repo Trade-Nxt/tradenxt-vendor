@@ -94,7 +94,7 @@ export default function CreateVendorRateCardPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Client *</label>
               <select value={form.customerId} onChange={e => f('customerId', e.target.value)} required
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
                 <option value="">Select Client</option>
                 {clients.map(c => <option key={c._id} value={c._id}>{c.companyName}</option>)}
               </select>
@@ -103,7 +103,7 @@ export default function CreateVendorRateCardPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Product *</label>
               <select value={form.productId} onChange={e => f('productId', e.target.value)} required
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
                 <option value="">Select Product</option>
                 {products.map(p => <option key={p._id} value={p._id}>{p.name} ({p.sku})</option>)}
               </select>
@@ -118,46 +118,46 @@ export default function CreateVendorRateCardPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Base Price (₹) *</label>
               <input type="number" step="0.01" min="0" value={form.basePrice} onChange={e => f('basePrice', e.target.value ? Number(e.target.value) : '')} required
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Unit</label>
               <select value={form.unit} onChange={e => f('unit', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
                 {['pcs', 'kg', 'g', 'ltr', 'ml', 'box', 'pack', 'set', 'pair', 'dozen', 'ream', 'roll', 'meter', 'sqft'].map(u => <option key={u} value={u}>{u}</option>)}
               </select>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">HSN Code</label>
               <input type="text" value={form.hsnCode} onChange={e => f('hsnCode', e.target.value)} placeholder="e.g. 4820"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">GST Rate (%)</label>
               <select value={form.gstRate} onChange={e => f('gstRate', Number(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
                 {[0, 5, 12, 18, 28].map(r => <option key={r} value={r}>{r}%</option>)}
               </select>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">MOQ</label>
               <input type="number" min="1" value={form.moq} onChange={e => f('moq', e.target.value ? Number(e.target.value) : '')}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Lead Time (days)</label>
               <input type="number" min="1" value={form.leadTimeDays} onChange={e => f('leadTimeDays', e.target.value ? Number(e.target.value) : '')}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Valid From *</label>
               <input type="date" value={form.validFrom} onChange={e => f('validFrom', e.target.value)} required
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Valid To *</label>
               <input type="date" value={form.validTo} onChange={e => f('validTo', e.target.value)} required
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
             </div>
           </div>
         </div>
@@ -167,7 +167,7 @@ export default function CreateVendorRateCardPage() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base font-semibold text-gray-900">City-wise Pricing <span className="text-sm font-normal text-gray-400">(optional)</span></h2>
             <button type="button" onClick={() => setCityPricing([...cityPricing, { city: '', state: '', price: '' }])}
-              className="flex items-center gap-1 text-sm text-yellow-600 hover:text-yellow-800 font-medium">
+              className="flex items-center gap-1 text-sm text-violet-600 hover:text-violet-800 font-medium">
               <Plus className="h-3.5 w-3.5" /> Add City
             </button>
           </div>
@@ -178,17 +178,17 @@ export default function CreateVendorRateCardPage() {
               <div className="flex-1">
                 <label className="block text-xs text-gray-500 mb-1">City</label>
                 <input type="text" value={cp.city} onChange={e => { const a = [...cityPricing]; a[i] = { ...a[i], city: e.target.value }; setCityPricing(a) }} placeholder="e.g. Mumbai"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
               </div>
               <div className="flex-1">
                 <label className="block text-xs text-gray-500 mb-1">State</label>
                 <input type="text" value={cp.state} onChange={e => { const a = [...cityPricing]; a[i] = { ...a[i], state: e.target.value }; setCityPricing(a) }} placeholder="e.g. Maharashtra"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
               </div>
               <div className="w-36">
                 <label className="block text-xs text-gray-500 mb-1">Price (₹)</label>
                 <input type="number" step="0.01" min="0" value={cp.price} onChange={e => { const a = [...cityPricing]; a[i] = { ...a[i], price: e.target.value ? Number(e.target.value) : '' }; setCityPricing(a) }}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
               </div>
               <button type="button" onClick={() => setCityPricing(cityPricing.filter((_, idx) => idx !== i))} className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg">
                 <Trash2 className="h-4 w-4" />
@@ -202,7 +202,7 @@ export default function CreateVendorRateCardPage() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base font-semibold text-gray-900">Bulk Quantity Slabs <span className="text-sm font-normal text-gray-400">(optional)</span></h2>
             <button type="button" onClick={() => setBulkSlabs([...bulkSlabs, { minQty: '', maxQty: '', price: '' }])}
-              className="flex items-center gap-1 text-sm text-yellow-600 hover:text-yellow-800 font-medium">
+              className="flex items-center gap-1 text-sm text-violet-600 hover:text-violet-800 font-medium">
               <Plus className="h-3.5 w-3.5" /> Add Slab
             </button>
           </div>
@@ -213,17 +213,17 @@ export default function CreateVendorRateCardPage() {
               <div className="w-32">
                 <label className="block text-xs text-gray-500 mb-1">Min Qty</label>
                 <input type="number" min="1" value={bs.minQty} onChange={e => { const a = [...bulkSlabs]; a[i] = { ...a[i], minQty: e.target.value ? Number(e.target.value) : '' }; setBulkSlabs(a) }}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
               </div>
               <div className="w-32">
                 <label className="block text-xs text-gray-500 mb-1">Max Qty <span className="text-gray-400">(blank=∞)</span></label>
                 <input type="number" min="1" value={bs.maxQty ?? ''} onChange={e => { const a = [...bulkSlabs]; a[i] = { ...a[i], maxQty: e.target.value ? Number(e.target.value) : null }; setBulkSlabs(a) }}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
               </div>
               <div className="w-36">
                 <label className="block text-xs text-gray-500 mb-1">Price (₹)</label>
                 <input type="number" step="0.01" min="0" value={bs.price} onChange={e => { const a = [...bulkSlabs]; a[i] = { ...a[i], price: e.target.value ? Number(e.target.value) : '' }; setBulkSlabs(a) }}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
               </div>
               <button type="button" onClick={() => setBulkSlabs(bulkSlabs.filter((_, idx) => idx !== i))} className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg">
                 <Trash2 className="h-4 w-4" />
@@ -236,17 +236,17 @@ export default function CreateVendorRateCardPage() {
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
           <textarea value={form.notes} onChange={e => f('notes', e.target.value)} rows={2} placeholder="Any additional notes..."
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
         </div>
 
         {/* Info banner */}
-        <div className="bg-yellow-50 border border-yellow-200 rounded-xl px-4 py-3 text-sm text-yellow-800">
+        <div className="bg-violet-50 border border-violet-200 rounded-xl px-4 py-3 text-sm text-violet-800">
           ⏳ This rate card will be submitted for approval. It will become active only after the client approves it.
         </div>
 
         <div className="flex gap-4 justify-end">
           <button type="button" onClick={() => navigate('/rate-cards')} className="px-4 py-2 border border-gray-200 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
-          <button type="submit" disabled={saving} className="px-6 py-2 bg-yellow-400 hover:bg-yellow-500 text-black font-medium rounded-lg text-sm disabled:opacity-50">
+          <button type="submit" disabled={saving} className="px-6 py-2 bg-violet-600 hover:bg-violet-700 text-white font-medium rounded-lg text-sm disabled:opacity-50">
             {saving ? 'Submitting...' : 'Submit for Approval'}
           </button>
         </div>

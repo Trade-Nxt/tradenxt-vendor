@@ -75,7 +75,7 @@ function ContactField({ label, value, editing, onChange, isPhone }: {
           maxLength={isPhone ? 10 : undefined}
           value={value}
           onChange={e => onChange(isPhone ? e.target.value.replace(/\D/g, '').slice(0, 10) : e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent"
         />
       ) : (
         <p className="text-gray-900 font-medium">{value || <span className="text-gray-400 italic">Not set</span>}</p>
@@ -199,7 +199,7 @@ export default function ProfilePage() {
     return (
       <div className="p-6">
         <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500"></div>
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500"></div>
           <p className="mt-2 text-gray-600">Loading profile...</p>
         </div>
       </div>
@@ -226,7 +226,7 @@ export default function ProfilePage() {
         </div>
         <button
           onClick={() => isEditing ? handleCancel() : setIsEditing(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-yellow-500 text-black rounded-lg hover:bg-yellow-600 transition-colors font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors font-medium"
         >
           {isEditing ? <><X size={20} />Cancel</> : <><Edit2 size={20} />Edit Profile</>}
         </button>
@@ -253,7 +253,7 @@ export default function ProfilePage() {
               </div>
               <div className="col-span-2">
                 <label className="block text-sm text-gray-600 mb-1 flex items-center gap-1.5">
-                  <KeyRound size={13} className="text-yellow-600" /> Portal Username
+                  <KeyRound size={13} className="text-violet-600" /> Portal Username
                 </label>
                 <p className="text-gray-900 font-mono font-semibold tracking-wide">
                   {authUser?.username || <span className="text-gray-400 italic font-normal font-sans">Not assigned</span>}
@@ -294,11 +294,11 @@ export default function ProfilePage() {
 
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-6 h-6 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0">
-                  <User size={13} className="text-yellow-700" />
+                <div className="w-6 h-6 bg-violet-100 rounded-full flex items-center justify-center flex-shrink-0">
+                  <User size={13} className="text-violet-700" />
                 </div>
                 <h3 className="text-sm font-semibold text-gray-800 uppercase tracking-wide">Primary Contact</h3>
-                <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full font-medium">Required</span>
+                <span className="text-xs bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full font-medium">Required</span>
               </div>
               <div className="grid grid-cols-2 gap-4 pl-8">
                 <ContactField label="Name" value={primaryContact.name} editing={isEditing}
@@ -354,11 +354,11 @@ export default function ProfilePage() {
 
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-6 h-6 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Building2 size={13} className="text-yellow-700" />
+                <div className="w-6 h-6 bg-violet-100 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Building2 size={13} className="text-violet-700" />
                 </div>
                 <h3 className="text-sm font-semibold text-gray-800 uppercase tracking-wide">Registered Address</h3>
-                <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full font-medium">Required</span>
+                <span className="text-xs bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full font-medium">Required</span>
               </div>
               <div className="grid grid-cols-2 gap-4 pl-8">
                 <div className="col-span-2">
@@ -403,7 +403,7 @@ export default function ProfilePage() {
                     <input type="text" value={warehouseAddress.addressLine1}
                       onChange={e => setWarehouseAddress(a => ({ ...a, addressLine1: e.target.value }))}
                       placeholder="Street / Building / Area"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent" />
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
                   ) : (
                     <p className="text-gray-900 font-medium">{warehouseAddress.addressLine1 || <span className="text-gray-400 italic">Not set</span>}</p>
                   )}
@@ -414,7 +414,7 @@ export default function ProfilePage() {
                     {isEditing ? (
                       <input type="text" value={warehouseAddress[field]}
                         onChange={e => setWarehouseAddress(a => ({ ...a, [field]: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent" />
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
                     ) : (
                       <p className="text-gray-900 font-medium">{warehouseAddress[field] || <span className="text-gray-400 italic">Not set</span>}</p>
                     )}
@@ -426,7 +426,7 @@ export default function ProfilePage() {
                     <input type="text" value={warehouseAddress.landmark || ''}
                       onChange={e => setWarehouseAddress(a => ({ ...a, landmark: e.target.value }))}
                       placeholder="Near landmark, opposite to..."
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent" />
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
                   ) : (
                     <p className="text-gray-900 font-medium">{warehouseAddress.landmark || <span className="text-gray-400 italic">Not set</span>}</p>
                   )}
@@ -489,7 +489,7 @@ export default function ProfilePage() {
                     {activeCategories.length > 0 ? (
                       <div className="flex flex-wrap gap-2">
                         {activeCategories.map((name, i) => (
-                          <span key={i} className="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-medium">{name}</span>
+                          <span key={i} className="px-3 py-1 bg-violet-100 text-violet-800 rounded-full text-sm font-medium">{name}</span>
                         ))}
                       </div>
                     ) : <p className="text-gray-400 italic text-sm">No categories assigned</p>}
@@ -579,7 +579,7 @@ export default function ProfilePage() {
 
             {tatLoading ? (
               <div className="flex justify-center py-6">
-                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-yellow-500" />
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-violet-500" />
               </div>
             ) : (
               <>
@@ -647,7 +647,7 @@ export default function ProfilePage() {
                         value={tatReqDest}
                         onChange={e => setTatReqDest(e.target.value)}
                         placeholder="e.g. Mumbai"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent"
                       />
                       <p className="text-xs text-gray-400 mt-1">Must be one of your serviceable cities</p>
                     </div>
@@ -659,7 +659,7 @@ export default function ProfilePage() {
                         value={tatReqDays}
                         onChange={e => setTatReqDays(e.target.value)}
                         placeholder="e.g. 3"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent"
                       />
                       <p className="text-xs text-gray-400 mt-1">Number of days from your warehouse to this city</p>
                     </div>
@@ -668,7 +668,7 @@ export default function ProfilePage() {
                     <button
                       onClick={handleSubmitTATRequest}
                       disabled={tatReqSubmitting}
-                      className="px-4 py-2 bg-yellow-500 text-black rounded-lg text-sm font-medium hover:bg-yellow-600 transition-colors disabled:opacity-50"
+                      className="px-4 py-2 bg-violet-600 text-white rounded-lg text-sm font-medium hover:bg-violet-700 transition-colors disabled:opacity-50"
                     >
                       {tatReqSubmitting ? 'Submitting…' : 'Submit TAT request'}
                     </button>
@@ -735,7 +735,7 @@ export default function ProfilePage() {
                       href={doc.filePath}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1 text-sm bg-yellow-500 text-black rounded hover:bg-yellow-600 transition-colors"
+                      className="px-3 py-1 text-sm bg-violet-600 text-white rounded hover:bg-violet-700 transition-colors"
                     >
                       View
                     </a>
@@ -754,9 +754,9 @@ export default function ProfilePage() {
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Performance Summary</h3>
 
             <div className="space-y-4">
-              <div className="p-3 bg-yellow-50 rounded-lg">
+              <div className="p-3 bg-violet-50 rounded-lg">
                 <p className="text-xs text-gray-600">Average Rating</p>
-                <p className="text-2xl font-bold text-yellow-600">{profile.performance.averageRating.toFixed(1)}</p>
+                <p className="text-2xl font-bold text-violet-600">{profile.performance.averageRating.toFixed(1)}</p>
                 <p className="text-xs text-gray-500">Out of 5.0</p>
               </div>
 

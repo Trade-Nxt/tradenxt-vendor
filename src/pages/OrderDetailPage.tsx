@@ -145,7 +145,7 @@ export default function OrderDetailPage() {
     return (
       <div className="p-6">
         <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500"></div>
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500"></div>
           <p className="mt-2 text-gray-600">Loading order details...</p>
         </div>
       </div>
@@ -164,7 +164,7 @@ export default function OrderDetailPage() {
 
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
-      pending: 'bg-yellow-100 text-yellow-800',
+      pending: 'bg-violet-100 text-violet-800',
       acknowledged: 'bg-blue-100 text-blue-800',
       accepted: 'bg-green-100 text-green-800',
       rejected: 'bg-red-100 text-red-800',
@@ -178,7 +178,7 @@ export default function OrderDetailPage() {
 
   const getSLAIcon = (slaStatus: string) => {
     if (slaStatus === 'on_time') return <CheckCircle className="text-green-600" size={20} />;
-    if (slaStatus === 'at_risk') return <Clock className="text-yellow-600" size={20} />;
+    if (slaStatus === 'at_risk') return <Clock className="text-violet-500" size={20} />;
     return <AlertCircle className="text-red-600" size={20} />;
   };
 
@@ -225,7 +225,7 @@ export default function OrderDetailPage() {
               {order.timeline.map((event, index) => (
                 <div key={index} className="flex gap-4">
                   <div className="flex flex-col items-center">
-                    <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                    <div className="w-3 h-3 bg-violet-500 rounded-full"></div>
                     {index < order.timeline.length - 1 && (
                       <div className="w-0.5 h-12 bg-gray-200 mt-2"></div>
                     )}
@@ -335,7 +335,7 @@ export default function OrderDetailPage() {
                       href={doc.filePath}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1 text-sm bg-yellow-500 text-black rounded hover:bg-yellow-600 transition-colors"
+                      className="px-3 py-1 text-sm text-white rounded" style={{ background: 'linear-gradient(135deg,#863bff,#7014ff)' }}
                     >
                       View
                     </a>
@@ -389,7 +389,7 @@ export default function OrderDetailPage() {
             </button>
 
             {/* SLA Info */}
-            <div className="mb-6 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+            <div className="mb-6 p-4 rounded-lg border" style={{ background: 'rgba(134,59,255,0.05)', borderColor: 'rgba(134,59,255,0.2)' }}>
               <p className="text-sm font-medium text-gray-900 mb-2">SLA Status</p>
               <div className="flex items-center gap-2 mb-2">
                 {getSLAIcon(order.slaStatus)}
@@ -419,7 +419,7 @@ export default function OrderDetailPage() {
                 <button
                   onClick={handleAcknowledge}
                   disabled={actionLoading}
-                  className="w-full px-4 py-2 bg-yellow-500 text-black rounded-lg hover:bg-yellow-600 transition-colors font-medium disabled:opacity-50"
+                  className="w-full px-4 py-2 text-white rounded-lg font-medium disabled:opacity-50" style={{ background: 'linear-gradient(135deg,#863bff,#7014ff)' }}
                 >
                   {actionLoading ? 'Processing...' : 'Acknowledge Order'}
                 </button>
@@ -551,7 +551,7 @@ export default function OrderDetailPage() {
                   type="date"
                   value={expectedDate}
                   onChange={(e) => setExpectedDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
                 />
               </div>
 
@@ -563,7 +563,7 @@ export default function OrderDetailPage() {
                   value={acceptNotes}
                   onChange={(e) => setAcceptNotes(e.target.value)}
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
                   placeholder="Add any notes..."
                 />
               </div>
@@ -602,7 +602,7 @@ export default function OrderDetailPage() {
                 <select
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
                 >
                   <option value="">Select a reason</option>
                   <option value="out_of_stock">Out of Stock</option>
@@ -622,7 +622,7 @@ export default function OrderDetailPage() {
                   value={rejectDetails}
                   onChange={(e) => setRejectDetails(e.target.value)}
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
                   placeholder="Provide additional details..."
                 />
               </div>

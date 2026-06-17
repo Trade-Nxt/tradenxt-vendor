@@ -81,7 +81,7 @@ export default function PurchaseOrdersPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         {[
           { label: 'Total POs',    value: pos.length,                                                    bg: 'bg-blue-50',   text: 'text-blue-700'   },
-          { label: 'Total Value',  value: `₹${totalValue.toLocaleString('en-IN')}`,                      bg: 'bg-yellow-50', text: 'text-yellow-700' },
+          { label: 'Total Value',  value: `₹${totalValue.toLocaleString('en-IN')}`,                      bg: 'bg-violet-50', text: 'text-violet-700' },
           { label: 'In Progress',  value: pos.filter(p => ['accepted','packing','dispatched'].includes(p.vendorStatus)).length, bg: 'bg-purple-50', text: 'text-purple-700' },
           { label: 'Delivered',    value: pos.filter(p => p.vendorStatus === 'delivered').length,         bg: 'bg-green-50',  text: 'text-green-700'  },
         ].map((s, i) => (
@@ -103,14 +103,14 @@ export default function PurchaseOrdersPage() {
               placeholder="Search by PO number, order number or branch..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent text-sm"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent text-sm"
             />
           </div>
           {/* Status filter */}
           <select
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent text-sm"
+            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent text-sm"
           >
             <option value="">All Status</option>
             <option value="accepted">Accepted</option>
@@ -124,7 +124,7 @@ export default function PurchaseOrdersPage() {
       {/* List */}
       {loading ? (
         <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500" />
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500" />
           <p className="mt-2 text-gray-600">Loading purchase orders...</p>
         </div>
       ) : filtered.length === 0 ? (
@@ -214,7 +214,7 @@ export default function PurchaseOrdersPage() {
                   <div className="md:col-span-1 md:text-right">
                     <button
                       onClick={() => navigate(`/purchase-order/${po._id}`)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-yellow-500 text-black rounded-lg hover:bg-yellow-600 transition-colors text-xs font-medium"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors text-xs font-medium"
                     >
                       <Eye size={13} />
                       View PO

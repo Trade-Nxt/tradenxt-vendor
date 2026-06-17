@@ -188,7 +188,7 @@ export default function InvoicesPage() {
           className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors font-medium text-sm ${
             showCreateSection
               ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-              : 'bg-yellow-500 text-black hover:bg-yellow-600'
+              : 'bg-violet-600 text-white hover:bg-violet-700'
           }`}
         >
           {showCreateSection ? <ChevronUp size={18} /> : <Plus size={18} />}
@@ -198,8 +198,8 @@ export default function InvoicesPage() {
 
       {/* ── CREATE INVOICE SECTION (collapsible) ── */}
       {showCreateSection && (
-        <div className="mb-6 bg-white rounded-lg shadow border border-yellow-200">
-          <div className="p-4 border-b border-gray-100 bg-yellow-50 rounded-t-lg">
+        <div className="mb-6 bg-white rounded-lg shadow border border-violet-200">
+          <div className="p-4 border-b border-gray-100 bg-violet-50 rounded-t-lg">
             <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
               <FileText size={20} />
               Create Invoice
@@ -218,13 +218,13 @@ export default function InvoicesPage() {
                     placeholder="Search by order number..."
                     value={orderSearch}
                     onChange={e => setOrderSearch(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent text-sm"
+                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent text-sm"
                   />
                 </div>
 
                 {ordersLoading ? (
                   <div className="text-center py-6">
-                    <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-yellow-500" />
+                    <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-violet-500" />
                     <p className="mt-2 text-sm text-gray-500">Loading orders...</p>
                   </div>
                 ) : filteredOrders.length === 0 ? (
@@ -246,13 +246,13 @@ export default function InvoicesPage() {
                           onClick={() => setSelectedOrder(isSelected ? null : order)}
                           className={`flex items-center justify-between p-3 rounded-lg border-2 cursor-pointer transition-all ${
                             isSelected
-                              ? 'border-yellow-500 bg-yellow-50'
+                              ? 'border-violet-500 bg-violet-50'
                               : 'border-gray-200 hover:border-gray-300 bg-white'
                           }`}
                         >
                           <div className="flex items-center gap-3">
                             <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 ${
-                              isSelected ? 'border-yellow-500 bg-yellow-500' : 'border-gray-300'
+                              isSelected ? 'border-violet-500 bg-violet-500' : 'border-gray-300'
                             }`}>
                               {isSelected && <div className="w-2 h-2 bg-white rounded-full m-auto mt-0.5" />}
                             </div>
@@ -280,8 +280,8 @@ export default function InvoicesPage() {
               {/* Invoice Details */}
               <div>
                 {selectedOrder ? (
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-3">
-                    <p className="text-xs text-yellow-700 font-semibold uppercase tracking-wide mb-1">Selected Order</p>
+                  <div className="bg-violet-50 border border-violet-200 rounded-lg p-3 mb-3">
+                    <p className="text-xs text-violet-700 font-semibold uppercase tracking-wide mb-1">Selected Order</p>
                     <p className="font-bold text-gray-900 text-sm">{selectedOrder.vendorOrderNumber}</p>
                     <p className="text-xs text-gray-600">{selectedOrder.items?.length || 0} items</p>
                     <p className="text-sm font-semibold text-gray-900 mt-1">₹{selectedOrder.totalAmount?.toLocaleString()}</p>
@@ -297,7 +297,7 @@ export default function InvoicesPage() {
                   <select
                     value={paymentTerms}
                     onChange={e => setPaymentTerms(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent text-sm"
                   >
                     {['Net 15', 'Net 30', 'Net 45', 'Net 60'].map(t => (
                       <option key={t}>{t}</option>
@@ -314,14 +314,14 @@ export default function InvoicesPage() {
                     onChange={e => setNotes(e.target.value)}
                     rows={2}
                     placeholder="Add any notes for the admin..."
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent text-sm resize-none"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent text-sm resize-none"
                   />
                 </div>
 
                 <button
                   onClick={handleCreateInvoice}
                   disabled={!selectedOrder || submitting}
-                  className="w-full px-4 py-2.5 bg-yellow-500 text-black rounded-lg hover:bg-yellow-600 transition-colors font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm"
+                  className="w-full px-4 py-2.5 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm"
                 >
                   <FileText size={16} />
                   {submitting ? 'Creating...' : 'Create & Send Invoice'}
@@ -357,9 +357,9 @@ export default function InvoicesPage() {
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm text-gray-600">Pending Amount</p>
-            <Clock className="text-yellow-600" size={20} />
+            <Clock className="text-violet-600" size={20} />
           </div>
-          <p className="text-3xl font-bold text-yellow-600">₹{pendingAmount.toLocaleString()}</p>
+          <p className="text-3xl font-bold text-violet-600">₹{pendingAmount.toLocaleString()}</p>
           <p className="text-xs text-gray-500 mt-2">
             {invoices.filter(i => ['sent', 'overdue'].includes(i.status)).length} pending
           </p>
@@ -376,7 +376,7 @@ export default function InvoicesPage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                   activeTab === tab.id
-                    ? 'border-yellow-500 text-yellow-600'
+                    ? 'border-violet-500 text-violet-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
@@ -398,7 +398,7 @@ export default function InvoicesPage() {
               placeholder="Search by invoice or order number..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
             />
           </div>
         </div>
@@ -407,7 +407,7 @@ export default function InvoicesPage() {
       {/* Invoices List */}
       {loading ? (
         <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500"></div>
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500"></div>
           <p className="mt-2 text-gray-600">Loading invoices...</p>
         </div>
       ) : searchedInvoices.length === 0 ? (
@@ -513,7 +513,7 @@ export default function InvoicesPage() {
                 </div>
 
                 <div className="ml-4 flex flex-col gap-2">
-                  <button className="px-4 py-2 bg-yellow-500 text-black rounded-lg hover:bg-yellow-600 transition-colors font-medium flex items-center gap-2">
+                  <button className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors font-medium flex items-center gap-2">
                     <Eye size={16} />
                     View
                   </button>
