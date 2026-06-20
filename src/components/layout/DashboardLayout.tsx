@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import tradenxtLogo from '../../assets/tradenxt-logo.svg';
-import azureLogo from '../../assets/azure-logo.png';
+import awsLogo from '../../assets/aws-logo.webp';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -240,7 +240,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               </a>
               <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                 <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.18)' }}>Powered by</span>
-                <img src={azureLogo} alt="Azure" style={{ height: 14, width: 'auto', objectFit: 'contain', opacity: 0.45 }} />
+                <img src={awsLogo} alt="AWS" style={{ height: 14, width: 'auto', objectFit: 'contain', opacity: 0.45 }} />
               </div>
             </div>
           </div>
