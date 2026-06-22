@@ -10,6 +10,8 @@ import ShipmentsPage from './pages/ShipmentsPage';
 import InvoicesPage from './pages/InvoicesPage';
 import PerformancePage from './pages/PerformancePage';
 import PaymentsPage from './pages/PaymentsPage';
+import VendorWalletPage from './pages/VendorWalletPage';
+import VendorTransactionsPage from './pages/VendorTransactionsPage';
 import ProfilePage from './pages/ProfilePage';
 import NotificationsPage from './pages/NotificationsPage';
 import PurchaseOrderPage from './pages/PurchaseOrderPage';
@@ -161,6 +163,24 @@ function App() {
           element={
             <ProtectedRoute>
               <PaymentsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/wallet"
+          element={
+            <ProtectedRoute>
+              <VendorWalletPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/transactions"
+          element={
+            <ProtectedRoute>
+              <VendorTransactionsPage />
             </ProtectedRoute>
           }
         />

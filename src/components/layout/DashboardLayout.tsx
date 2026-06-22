@@ -13,6 +13,8 @@ import {
   X,
   Truck,
   IndianRupee,
+  Wallet,
+  History,
   FileCheck,
   BookOpen,
   CreditCard
@@ -48,6 +50,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: 'Shipments',       href: '/shipments',       icon: Truck },
     { name: 'Invoices',        href: '/invoices',        icon: FileText },
     { name: 'Payments',        href: '/payments',        icon: IndianRupee },
+    { name: 'Wallet',           href: '/wallet',          icon: Wallet },
+    { name: 'Transactions',     href: '/transactions',    icon: History },
     { name: 'Your Rate Cards', href: '/rate-cards',      icon: CreditCard },
     { name: 'Performance',     href: '/performance',     icon: TrendingUp },
     { name: 'Profile',         href: '/profile',         icon: User },
