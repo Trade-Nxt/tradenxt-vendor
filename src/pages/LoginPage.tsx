@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { Lock, User, AlertCircle, Eye, EyeOff } from 'lucide-react';
-import tradenxtLogo from '../assets/tradenxt-logo.svg';
+import tradenxtLogo from '../assets/tradenxt-logo-white.svg';
 
 const PAGE_BG   = 'linear-gradient(135deg, hsl(230,55%,6%) 0%, hsl(255,60%,10%) 50%, hsl(267,65%,13%) 100%)';
 const CARD_BG   = 'rgba(255,255,255,0.04)';

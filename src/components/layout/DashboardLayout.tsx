@@ -20,7 +20,7 @@ import {
   CreditCard
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
-import tradenxtLogo from '../../assets/tradenxt-logo.svg';
+import tradenxtLogo from '../../assets/tradenxt-logo-white.svg';
 import awsLogo from '../../assets/aws-logo.webp';
 
 interface DashboardLayoutProps {
