@@ -226,7 +226,7 @@ export default function RequestOnboardingPage() {
           <Package className="w-5 h-5 text-black" />
         </div>
         <div>
-          <h1 className="font-bold text-lg leading-tight">TradeNXT</h1>
+          <h1 className="font-bold text-lg leading-tight">TradeNXT ™</h1>
           <p className="text-violet-400 text-xs">Vendor Onboarding Request</p>
         </div>
       </div>
@@ -270,7 +270,7 @@ export default function RequestOnboardingPage() {
               } else {
                 return (
                   <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
-                    <p className="text-sm text-blue-800 font-medium">Your request will be reviewed by the TradeNXT team.</p>
+                    <p className="text-sm text-blue-800 font-medium">Your request will be reviewed by the TradeNXT ™ team.</p>
                     <p className="text-xs text-blue-600 mt-1">Once approved, you'll receive portal credentials within 2–3 business days.</p>
                   </div>
                 );

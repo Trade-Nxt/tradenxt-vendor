@@ -68,7 +68,7 @@ export default function HelpSupportPage() {
       <header className="border-b border-gray-800 bg-black sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/dashboard')}>
-            <img src={tradenxtLogo} alt="TradeNXT" className="h-8 w-auto object-contain" />
+            <img src={tradenxtLogo} alt="TradeNXT ™" className="h-8 w-auto object-contain" />
             <span className="text-violet-400 text-xs font-semibold">Vendor Portal</span>
           </div>
           <button

@@ -46,7 +46,7 @@ export default function LoginPage() {
         {/* Logo + heading */}
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-            <img src={tradenxtLogo} alt="TradeNXT" style={{ height: 52, width: 'auto', objectFit: 'contain' }} />
+            <img src={tradenxtLogo} alt="TradeNXT ™" style={{ height: 52, width: 'auto', objectFit: 'contain' }} />
           </div>
           <h1 style={{ fontSize: 22, fontWeight: 800, color: 'rgba(255,255,255,0.92)', letterSpacing: '-0.3px', marginBottom: 6 }}>
             Vendor Portal
@@ -189,7 +189,7 @@ export default function LoginPage() {
 
         {/* Version tag */}
         <p style={{ textAlign: 'center', marginTop: 20, fontSize: 11, color: 'rgba(255,255,255,0.18)' }}>
-          TradeNXT Vendor Portal v1.0.0
+          TradeNXT ™ Vendor Portal v1.0.0
         </p>
       </div>
 

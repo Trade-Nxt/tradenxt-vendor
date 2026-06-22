@@ -84,7 +84,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         {/* Logo area */}
         <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
           <div className="flex flex-col gap-0.5">
-            <img src={tradenxtLogo} alt="TradeNXT" className="h-8 w-auto object-contain" />
+            <img src={tradenxtLogo} alt="TradeNXT ™" className="h-8 w-auto object-contain" />
             <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.18em', color: 'rgba(196,160,255,0.7)', textTransform: 'uppercase' }}>
               Vendor Portal
             </span>
