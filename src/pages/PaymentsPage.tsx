@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { IndianRupee, Clock, CheckCircle, AlertCircle, FileText, Wallet, ArrowDownToLine } from 'lucide-react';
+import { Clock, CheckCircle, AlertCircle, FileText, Wallet, ArrowDownToLine } from 'lucide-react';
 import api from '../services/api';
 import { format } from 'date-fns';
 import { useNotification } from '../hooks/useNotification';
