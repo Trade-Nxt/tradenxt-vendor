@@ -202,24 +202,14 @@ npm run build
 
 ## 🚀 Deployment
 
-### Azure Static Web Apps
+### AWS Amplify
 
-1. Build the project:
-```bash
-npm run build
-```
+The app auto-deploys via AWS Amplify:
+- Push to `dev` branch → deploys to `vendor-dev.tradenxt.in`
+- Push to `uat` branch → deploys to `vendor-uat.tradenxt.in`
 
-2. Deploy to Azure:
-```bash
-# Using Azure CLI
-az staticwebapp create \
-  --name tradenxt-vendor \
-  --resource-group tradenxt-rg \
-  --source dist
-```
-
-### Environment Variables in Production
-Set these in your hosting platform:
+### Environment Variables in Amplify
+Set these in the Amplify console:
 - `VITE_API_BASE_URL`
 - `VITE_APP_NAME`
 - `VITE_SUPPORT_EMAIL`
