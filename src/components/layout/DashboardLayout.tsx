@@ -57,7 +57,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: 'Profile',         href: '/profile',         icon: User },
   ];
 
-  const handleLogout = () => { logout(); navigate('/login'); };
+  const LOGIN_URL = import.meta.env.VITE_LOGIN_URL || 'http://localhost:5175';
+  const handleLogout = () => { logout(); window.location.href = LOGIN_URL; };
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + '/');
 
   const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`;
@@ -185,7 +186,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'transparent'; (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.45)'; }}
               >
                 <Bell style={{ width: 16, height: 16 }} />
-                <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full" style={{ background: '#863bff' }} />
+                {/* Dot hidden until notification fetching is implemented */}
               </button>
 
               {/* Divider */}

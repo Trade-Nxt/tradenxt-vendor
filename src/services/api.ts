@@ -39,7 +39,7 @@ api.interceptors.response.use(
         localStorage.removeItem('vendor_token');
         localStorage.removeItem('vendor_user');
         localStorage.removeItem('vendor-auth-storage');
-        window.location.href = '/login';
+        window.location.href = import.meta.env.VITE_LOGIN_URL || 'http://localhost:5175';
       }
     }
     return Promise.reject(error);

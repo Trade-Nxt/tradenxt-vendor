@@ -28,7 +28,9 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    const loginUrl = import.meta.env.VITE_LOGIN_URL || 'http://localhost:5175';
+    window.location.href = `${loginUrl}?tab=vendor`;
+    return null;
   }
   
   return <DashboardLayout>{children}</DashboardLayout>;
