@@ -212,9 +212,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
         {/* ── Page content ── */}
         <main className="p-3 lg:p-6 flex-1">
-          <div className="max-w-7xl mx-auto">
-            {children}
-          </div>
+          {children}
         </main>
 
         {/* ── Footer ── */}
