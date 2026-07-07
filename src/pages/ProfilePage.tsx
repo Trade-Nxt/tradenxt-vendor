@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Building2, Mail, MapPin, FileText, Edit2, Save, X, User, UserPlus, KeyRound, Clock, AlertCircle, Camera, Lock, ZoomIn, ZoomOut } from 'lucide-react';
+import { Building2, Mail, MapPin, FileText, Edit2, Save, X, User, KeyRound, Clock, AlertCircle, Camera, ZoomIn, ZoomOut } from 'lucide-react';
 import orderService from '../services/orderService';
 import api from '../services/api';
 import { useAuthStore } from '../stores/authStore';
@@ -31,7 +31,6 @@ interface AddressBlock {
   city: string;
   state: string;
   pincode: string;
-  landmark?: string;
   country: string;
 }
 
@@ -42,7 +41,6 @@ interface VendorProfile {
   gstin: string;
   pan: string;
   contactPerson: ContactPerson;
-  secondaryContact?: ContactPerson;
   address: AddressBlock;
   warehouseAddress?: AddressBlock;
   bankDetails: {
@@ -73,8 +71,7 @@ interface VendorProfile {
   } | null;
 }
 
-const emptyContact: ContactPerson = { name: '', email: '', phone: '', designation: '' };
-const emptyAddress: AddressBlock = { addressLine1: '', city: '', state: '', pincode: '', landmark: '', country: 'India' };
+const emptyAddress: AddressBlock = { addressLine1: '', city: '', state: '', pincode: '', country: 'India' };
 
 function ContactField({ label, value, editing, onChange, isPhone }: {
   label: string; value: string; editing: boolean;
@@ -105,27 +102,18 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<VendorProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
-  const [primaryContact, setPrimaryContact] = useState<ContactPerson>(emptyContact);
-  const [secondaryContact, setSecondaryContact] = useState<ContactPerson>(emptyContact);
+  const [primaryContact, setPrimaryContact] = useState<ContactPerson>({ name: '', email: '', phone: '', designation: '' });
   const [warehouseAddress, setWarehouseAddress] = useState<AddressBlock>(emptyAddress);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [saveSuccess, setSaveSuccess] = useState('');
 
-  // Photo upload state
   const [uploading, setUploading] = useState(false);
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
-
-  // Change password state
-  const [showChangePw, setShowChangePw] = useState(false);
-  const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
-  const [pwError, setPwError] = useState('');
-  const [pwSuccess, setPwSuccess] = useState('');
-  const [pwSaving, setPwSaving] = useState(false);
 
   // TAT state
   const [tatData, setTatData] = useState<{ vendorSpecific: any[]; platformDefaults: any[] }>({ vendorSpecific: [], platformDefaults: [] });
@@ -152,8 +140,7 @@ export default function ProfilePage() {
       const response = await orderService.getProfile();
       const data = response.data;
       setProfile(data);
-      setPrimaryContact(data.contactPerson || emptyContact);
-      setSecondaryContact(data.secondaryContact || emptyContact);
+      setPrimaryContact(data.contactPerson || { name: '', email: '', phone: '', designation: '' });
       setWarehouseAddress(data.warehouseAddress || emptyAddress);
     } catch (error: any) {
       setSaveError(error.response?.data?.error || 'Failed to fetch profile');
@@ -231,26 +218,10 @@ export default function ProfilePage() {
     finally { setUploading(false); }
   };
 
-  const handleChangePassword = async () => {
-    setPwError(''); setPwSuccess('');
-    if (!pwForm.currentPassword || !pwForm.newPassword) { setPwError('All fields are required'); return; }
-    if (pwForm.newPassword.length < 8) { setPwError('New password must be at least 8 characters'); return; }
-    if (pwForm.newPassword !== pwForm.confirmPassword) { setPwError('Passwords do not match'); return; }
-    setPwSaving(true);
-    try {
-      await api.post('/auth/change-password', { currentPassword: pwForm.currentPassword, newPassword: pwForm.newPassword });
-      setPwSuccess('Password changed successfully');
-      setPwForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
-      setTimeout(() => setShowChangePw(false), 2000);
-    } catch (err: any) {
-      setPwError(err.response?.data?.error || 'Failed to change password');
-    } finally { setPwSaving(false); }
-  };
 
   const handleCancel = () => {
     if (!profile) return;
-    setPrimaryContact(profile.contactPerson || emptyContact);
-    setSecondaryContact(profile.secondaryContact || emptyContact);
+    setPrimaryContact(profile.contactPerson || { name: '', email: '', phone: '', designation: '' });
     setWarehouseAddress(profile.warehouseAddress || emptyAddress);
     setIsEditing(false);
     setSaveError('');
@@ -264,12 +235,6 @@ export default function ProfilePage() {
     if (!EMAIL_REGEX.test(primaryContact.email)) return 'Primary contact email is invalid';
     if (!primaryContact.phone.trim()) return 'Primary contact phone is required';
     if (!/^[0-9]{10}$/.test(primaryContact.phone)) return 'Primary contact phone must be exactly 10 digits';
-    // Secondary contact validations (only if partially filled)
-    const hasSecondary = secondaryContact.name || secondaryContact.email || secondaryContact.phone;
-    if (hasSecondary) {
-      if (secondaryContact.email && !EMAIL_REGEX.test(secondaryContact.email)) return 'Secondary contact email is invalid';
-      if (secondaryContact.phone && !/^[0-9]{10}$/.test(secondaryContact.phone)) return 'Secondary contact phone must be exactly 10 digits';
-    }
     // Warehouse address validations (only if partially filled)
     const hasWarehouse = warehouseAddress.addressLine1 || warehouseAddress.city || warehouseAddress.state || warehouseAddress.pincode;
     if (hasWarehouse) {
@@ -288,7 +253,6 @@ export default function ProfilePage() {
     try {
       await api.patch('/vendor/profile', {
         contactPerson: primaryContact,
-        secondaryContact,
         warehouseAddress,
       });
       setSaveSuccess('Contact information updated successfully');
@@ -401,15 +365,7 @@ export default function ProfilePage() {
             <p className="text-[11px] text-gray-400 mt-1">JPG or PNG, max 10MB</p>
           </div>
 
-          {/* Account Management */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-2">
-            <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Account Management</h3>
-            <button onClick={() => { setShowChangePw(true); setPwError(''); setPwSuccess(''); }}
-              className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-xl transition-colors text-left">
-              <Lock className="w-4 h-4 text-gray-400" />
-              Change Password
-            </button>
-          </div>
+          {/* Account Management removed — vendors cannot change password */}
 
           {/* Performance Summary */}
           {profile && (
@@ -519,26 +475,6 @@ export default function ProfilePage() {
                   onChange={v => setPrimaryContact(p => ({ ...p, phone: v }))} />
               </div>
             </div>
-
-            <div className="border-t border-gray-100 pt-5">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                  <UserPlus size={13} className="text-blue-700" />
-                </div>
-                <h3 className="text-sm font-semibold text-gray-800 uppercase tracking-wide">Secondary Contact</h3>
-                <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full font-medium">Optional</span>
-              </div>
-              <div className="grid grid-cols-2 gap-4 pl-8">
-                <ContactField label="Name" value={secondaryContact.name} editing={isEditing}
-                  onChange={v => setSecondaryContact(p => ({ ...p, name: v }))} />
-                <ContactField label="Designation" value={secondaryContact.designation} editing={isEditing}
-                  onChange={v => setSecondaryContact(p => ({ ...p, designation: v }))} />
-                <ContactField label="Email" value={secondaryContact.email} editing={isEditing}
-                  onChange={v => setSecondaryContact(p => ({ ...p, email: v }))} />
-                <ContactField label="Phone" value={secondaryContact.phone} editing={isEditing} isPhone
-                  onChange={v => setSecondaryContact(p => ({ ...p, phone: v }))} />
-              </div>
-            </div>
           </div>
 
           {/* Address */}
@@ -588,10 +524,6 @@ export default function ProfilePage() {
                 <div>
                   <label className="block text-sm text-gray-600 mb-1">Country</label>
                   <p className="text-gray-900 font-medium">{profile.address.country || 'India'}</p>
-                </div>
-                <div className="col-span-2">
-                  <label className="block text-sm text-gray-600 mb-1">Landmark <span className="text-gray-400 font-normal">(optional)</span></label>
-                  <p className="text-gray-900 font-medium">{profile.address.landmark || <span className="text-gray-400 italic">Not set</span>}</p>
                 </div>
               </div>
             </div>
@@ -659,17 +591,6 @@ export default function ProfilePage() {
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-gray-50 text-gray-500" />
                   ) : (
                     <p className="text-gray-900 font-medium">{warehouseAddress.country || <span className="text-gray-400 italic">Not set</span>}</p>
-                  )}
-                </div>
-                <div className="col-span-2">
-                  <label className="block text-sm text-gray-600 mb-1">Landmark <span className="text-gray-400 font-normal">(optional)</span></label>
-                  {isEditing ? (
-                    <input type="text" value={warehouseAddress.landmark || ''}
-                      onChange={e => setWarehouseAddress(a => ({ ...a, landmark: e.target.value }))}
-                      placeholder="Near landmark, opposite to..."
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
-                  ) : (
-                    <p className="text-gray-900 font-medium">{warehouseAddress.landmark || <span className="text-gray-400 italic">Not set</span>}</p>
                   )}
                 </div>
               </div>
@@ -1029,52 +950,7 @@ export default function ProfilePage() {
         </div>
       )}
 
-      {/* ═══ CHANGE PASSWORD MODAL ═══ */}
-      {showChangePw && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-            <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
-              <div className="w-9 h-9 bg-gray-100 rounded-xl flex items-center justify-center">
-                <KeyRound className="w-4 h-4 text-gray-600" />
-              </div>
-              <h3 className="text-sm font-bold text-gray-900">Change Password</h3>
-            </div>
-            <div className="p-6 space-y-4">
-              {pwError && <p className="text-sm text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-lg">{pwError}</p>}
-              {pwSuccess && <p className="text-sm text-green-600 bg-green-50 border border-green-200 px-3 py-2 rounded-lg">{pwSuccess}</p>}
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1.5">Current Password</label>
-                <input type="password" value={pwForm.currentPassword}
-                  onChange={e => setPwForm(f => ({ ...f, currentPassword: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500" />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1.5">New Password</label>
-                <input type="password" value={pwForm.newPassword}
-                  onChange={e => setPwForm(f => ({ ...f, newPassword: e.target.value }))}
-                  placeholder="Min 8 characters"
-                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500" />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1.5">Confirm New Password</label>
-                <input type="password" value={pwForm.confirmPassword}
-                  onChange={e => setPwForm(f => ({ ...f, confirmPassword: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500" />
-              </div>
-              <div className="flex gap-3 pt-2">
-                <button onClick={() => setShowChangePw(false)}
-                  className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2.5 rounded-xl text-sm transition-colors">
-                  Cancel
-                </button>
-                <button onClick={handleChangePassword} disabled={pwSaving}
-                  className="flex-1 bg-violet-600 hover:bg-violet-700 text-white font-semibold py-2.5 rounded-xl text-sm transition-colors disabled:opacity-50">
-                  {pwSaving ? 'Saving…' : 'Update Password'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* ═══ CHANGE PASSWORD MODAL - REMOVED ═══ */}
     </div>
   );
 }

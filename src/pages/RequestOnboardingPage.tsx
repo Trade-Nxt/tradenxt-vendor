@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Package, CheckCircle, ChevronDown, ChevronUp, Search, Plus, X } from 'lucide-react';
+import { Package, CheckCircle, ChevronDown, ChevronUp } from 'lucide-react';
 import axios from 'axios';
 
 const INDIAN_STATES = [
@@ -52,16 +52,6 @@ const schema = z.object({
     country:         z.string().default('India'),
     additionalNotes: z.string().optional(),
   }),
-  selectedCategories: z.array(z.object({
-    categoryId:   z.string(),
-    categoryName: z.string(),
-    monthlyCapacity: z.object({
-      value: z.coerce.number().min(0),
-      unit:  z.enum(['units','kg','litres']),
-    }),
-    leadTimeDays: z.coerce.number().min(1),
-  })).optional().default([]),
-  customCategories: z.string().optional(),
   additionalInfo: z.object({
     shortBio:          z.string().max(500, 'Max 500 characters').optional(),
     averageOrderValue: z.coerce.number().optional(),
@@ -70,14 +60,10 @@ const schema = z.object({
   confirmed: z.boolean().refine(v => v === true, 'You must confirm the information is accurate'),
 });
 
-interface Category { _id: string; name: string; }
-
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent text-sm';
 const errInputCls = 'w-full px-3 py-2 border border-red-400 rounded-lg focus:ring-2 focus:ring-red-400 focus:border-transparent text-sm';
-
-// ── helpers defined OUTSIDE component so React doesn't remount them ──
 
 function FieldWrap({ label, error, required, children }: {
   label: string; error?: string; required?: boolean; children: React.ReactNode;
@@ -114,68 +100,34 @@ export default function RequestOnboardingPage() {
   const [submittedEmail, setSubmittedEmail] = useState('');
   const [submittedCode, setSubmittedCode] = useState('');
   const [submitError, setSubmitError] = useState('');
-  const [allCategories, setAllCategories] = useState<Category[]>([]);
-  const [catSearch, setCatSearch] = useState('');
-  const [selectedCatIds, setSelectedCatIds] = useState<Set<string>>(new Set());
-  const [open, setOpen] = useState({ company: true, contact: true, address: true, categories: true, additional: true });
+  const [open, setOpen] = useState({ company: true, contact: true, address: true, additional: true });
   const [clients, setClients] = useState<{ _id: string; companyName: string; isActive?: boolean; byvEnabled?: boolean }[]>([]);
   const [ownerClientId, setOwnerClientId] = useState('');
 
-  const { register, handleSubmit, watch, formState: { errors, isSubmitting }, control } = useForm({
+  const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       companyInfo: {},
       contactDetails: {},
       warehouseAddress: { country: 'India' },
-      selectedCategories: [],
-      customCategories: '',
       additionalInfo: {},
       confirmed: false,
     },
   });
 
-  const { fields, append, remove } = useFieldArray({ control, name: 'selectedCategories' });
-
   useEffect(() => {
-    axios.get(`${API_BASE}/categories/public`, { params: { limit: 200 } })
-      .then(r => {
-        const cats = r.data?.data?.categories || r.data?.categories || [];
-        setAllCategories(cats.map((c: any) => ({
-          _id: c._id,
-          name: [c.level1MainCategory, c.level2SubCategory, c.level3ProductType].filter(Boolean).join(' > '),
-        })));
-      })
-      .catch(() => setAllCategories([]));
-
     axios.get(`${API_BASE}/customers/public-list`)
       .then(r => setClients(r.data?.data || []))
-      .catch(() => setClients([]));  // full list fetched; dropdown filters to active only
+      .catch(() => setClients([]));
   }, []);
 
-  const toggleCat = (cat: Category) => {
-    const next = new Set(selectedCatIds);
-    if (next.has(cat._id)) {
-      next.delete(cat._id);
-      const idx = fields.findIndex(f => f.categoryId === cat._id);
-      if (idx !== -1) remove(idx);
-    } else {
-      next.add(cat._id);
-      append({ categoryId: cat._id, categoryName: cat.name, monthlyCapacity: { value: 0, unit: 'units' }, leadTimeDays: 7 });
-    }
-    setSelectedCatIds(next);
-  };
-
-  const filteredCats = catSearch.trim()
-    ? allCategories.filter(c => c.name.toLowerCase().includes(catSearch.toLowerCase()))
-    : allCategories;
 
   const toggle = (k: keyof typeof open) => setOpen(p => ({ ...p, [k]: !p[k] }));
 
   const onSubmit = async (data: any) => {
     setSubmitError('');
-    // Must have at least one category (selected or custom)
-    if ((!data.selectedCategories || data.selectedCategories.length === 0) && !data.customCategories?.trim()) {
-      setSubmitError('Please select at least one category or describe the categories you sell.');
+    if (!ownerClientId) {
+      setSubmitError('Please select a client before submitting.');
       return;
     }
     try {
@@ -183,8 +135,8 @@ export default function RequestOnboardingPage() {
         companyInfo:      data.companyInfo,
         contactDetails:   data.contactDetails,
         warehouseAddress: data.warehouseAddress,
-        categories:       data.selectedCategories || [],
-        customCategories: data.customCategories || '',
+        categories:       [],
+        customCategories: '',
         additionalInfo:   data.additionalInfo,
         ownerClientId:    ownerClientId || null,
       };
@@ -393,94 +345,7 @@ export default function RequestOnboardingPage() {
             )}
           </div>
 
-          {/* Section 4 — Categories */}
-          <div className="bg-white rounded-xl shadow-sm p-6">
-            <SectionHeader title="Categories You Sell" open={open.categories} onToggle={() => toggle('categories')} />
-            {open.categories && (
-              <div>
-                <p className="text-sm text-gray-500 mb-4">
-                  Select from the list below, or describe your categories in the text box if they're not listed. Both are optional but at least one is required.
-                </p>
-
-                {/* Search + checkbox list */}
-                <div className="relative mb-3">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
-                  <input type="text" placeholder="Search categories..." value={catSearch}
-                    onChange={e => setCatSearch(e.target.value)}
-                    className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
-                </div>
-                <div className="border border-gray-200 rounded-lg max-h-56 overflow-y-auto mb-4">
-                  {allCategories.length === 0 ? (
-                    <p className="text-gray-400 text-sm text-center py-6">Loading categories...</p>
-                  ) : filteredCats.length === 0 ? (
-                    <p className="text-gray-400 text-sm text-center py-6">No categories match your search</p>
-                  ) : filteredCats.map(cat => (
-                    <label key={cat._id}
-                      className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-gray-50 border-b border-gray-100 last:border-0 ${selectedCatIds.has(cat._id) ? 'bg-violet-50' : ''}`}>
-                      <input type="checkbox" checked={selectedCatIds.has(cat._id)}
-                        onChange={() => toggleCat(cat)}
-                        className="rounded border-gray-300 text-violet-500 focus:ring-violet-500" />
-                      <span className="text-sm text-gray-800">{cat.name}</span>
-                    </label>
-                  ))}
-                </div>
-
-                {/* Supply details for selected categories */}
-                {fields.length > 0 && (
-                  <div className="space-y-3 mb-5">
-                    <p className="text-sm font-medium text-gray-700">Supply details for selected categories:</p>
-                    {fields.map((field, idx) => (
-                      <div key={field.id} className="bg-gray-50 rounded-lg p-4 grid grid-cols-1 md:grid-cols-3 gap-3 relative">
-                        <div className="md:col-span-3 flex items-center justify-between">
-                          <p className="text-sm font-semibold text-gray-800">{field.categoryName}</p>
-                          <button type="button"
-                            onClick={() => { toggleCat({ _id: field.categoryId, name: field.categoryName }); }}
-                            className="text-gray-400 hover:text-red-500 transition-colors">
-                            <X className="h-4 w-4" />
-                          </button>
-                        </div>
-                        <FieldWrap label="Monthly Capacity">
-                          <input {...register(`selectedCategories.${idx}.monthlyCapacity.value`)}
-                            type="number" min={0} placeholder="e.g. 500"
-                            className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
-                        </FieldWrap>
-                        <FieldWrap label="Unit">
-                          <select {...register(`selectedCategories.${idx}.monthlyCapacity.unit`)}
-                            className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent">
-                            <option value="units">Units</option>
-                            <option value="kg">Kg</option>
-                            <option value="litres">Litres</option>
-                          </select>
-                        </FieldWrap>
-                        <FieldWrap label="Lead Time (days)">
-                          <input {...register(`selectedCategories.${idx}.leadTimeDays`)}
-                            type="number" min={1} defaultValue={7}
-                            className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-violet-500 focus:border-transparent" />
-                        </FieldWrap>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Custom / unlisted categories */}
-                <div className="border-t border-gray-100 pt-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Plus className="h-4 w-4 text-violet-600" />
-                    <p className="text-sm font-medium text-gray-700">Don't see your category in the list?</p>
-                  </div>
-                  <textarea
-                    {...register('customCategories')}
-                    rows={2}
-                    placeholder="e.g. Industrial Fasteners, Organic Spices, Custom Packaging Materials..."
-                    className={`${inputCls} resize-none`}
-                  />
-                  <p className="text-xs text-gray-400 mt-1">Describe any categories not available in the list above. Our team will map them appropriately.</p>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Section 5 — Additional Info */}
+          {/* Section 4 — Additional Info */}
           <div className="bg-white rounded-xl shadow-sm p-6">
             <SectionHeader title="Additional Information" open={open.additional} onToggle={() => toggle('additional')} />
             {open.additional && (
