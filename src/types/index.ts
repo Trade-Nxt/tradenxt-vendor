@@ -7,6 +7,7 @@ export interface VendorUser {
   role: string;
   vendorId: string;
   isActive: boolean;
+  profileImage?: string | null;
 }
 
 export interface Vendor {

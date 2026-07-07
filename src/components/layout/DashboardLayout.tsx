@@ -61,6 +61,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + '/');
 
   const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`;
+  const userAvatar = user?.profileImage || null;
 
   return (
     <div className="min-h-screen flex" style={{ background: '#f4f4f8' }}>
@@ -117,9 +118,13 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         {/* User section */}
         <div className="p-3" style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
           <div className="flex items-center gap-2.5 mb-2">
-            <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
-              style={{ background: AVATAR_GRAD, fontSize: 11, fontWeight: 700, color: '#fff' }}>
-              {initials || <User style={{ width: 14, height: 14 }} />}
+            <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden"
+              style={{ background: userAvatar ? 'transparent' : AVATAR_GRAD, fontSize: 11, fontWeight: 700, color: '#fff' }}>
+              {userAvatar ? (
+                <img src={userAvatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              ) : (
+                initials || <User style={{ width: 14, height: 14 }} />
+              )}
             </div>
             <div className="flex-1 min-w-0">
               <p style={{ fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.85)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -175,9 +180,13 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               {/* User chip */}
               <div className="hidden sm:flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg"
                 style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(134,59,255,0.2)' }}>
-                <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
-                  style={{ background: AVATAR_GRAD, fontSize: 10, fontWeight: 700, color: '#fff' }}>
-                  {initials || <User style={{ width: 12, height: 12 }} />}
+                <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden"
+                  style={{ background: userAvatar ? 'transparent' : AVATAR_GRAD, fontSize: 10, fontWeight: 700, color: '#fff' }}>
+                  {userAvatar ? (
+                    <img src={userAvatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    initials || <User style={{ width: 12, height: 12 }} />
+                  )}
                 </div>
                 <div>
                   <p style={{ fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.85)', lineHeight: 1.2 }}>
