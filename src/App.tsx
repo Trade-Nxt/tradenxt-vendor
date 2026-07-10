@@ -8,6 +8,7 @@ import OrdersPage from './pages/OrdersPage';
 import OrderDetailPage from './pages/OrderDetailPage';
 import ShipmentsPage from './pages/ShipmentsPage';
 import InvoicesPage from './pages/InvoicesPage';
+import InvoiceDetailPage from './pages/InvoiceDetailPage';
 import PerformancePage from './pages/PerformancePage';
 import PaymentsPage from './pages/PaymentsPage';
 import VendorWalletPage from './pages/VendorWalletPage';
@@ -156,6 +157,15 @@ function App() {
           element={
             <ProtectedRoute>
               <InvoicesPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/invoices/:id"
+          element={
+            <ProtectedRoute>
+              <InvoiceDetailPage />
             </ProtectedRoute>
           }
         />

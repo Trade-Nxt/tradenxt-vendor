@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Search, FileText, Download, Eye, Calendar, CheckCircle, Clock, AlertCircle, IndianRupee, Plus, ChevronUp } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Search, FileText, Eye, CheckCircle, Clock, AlertCircle, Plus, ChevronUp } from 'lucide-react';
 import { format } from 'date-fns';
 import { useNotification } from '../hooks/useNotification';
 import invoiceService from '../services/invoiceService';
@@ -33,6 +34,7 @@ interface Invoice {
 }
 
 export default function InvoicesPage() {
+  const navigate = useNavigate();
   const { notify, NotificationBanner } = useNotification();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
@@ -167,9 +169,9 @@ export default function InvoicesPage() {
     { id: 'overdue', label: 'Overdue', count: invoices.filter(i => i.status === 'overdue').length }
   ];
 
-  const totalAmount = invoices.reduce((sum, inv) => sum + inv.totalAmount, 0);
-  const paidAmount = invoices.filter(i => i.status === 'paid').reduce((sum, inv) => sum + inv.totalAmount, 0);
-  const pendingAmount = invoices.filter(i => ['sent', 'overdue'].includes(i.status)).reduce((sum, inv) => sum + inv.totalAmount, 0);
+  const totalCount = invoices.length;
+  const paidCount = invoices.filter(i => i.status === 'paid').length;
+  const pendingCount = invoices.filter(i => ['sent', 'overdue'].includes(i.status)).length;
 
   return (
     <div className="p-6">
@@ -259,7 +261,7 @@ export default function InvoicesPage() {
                             <div>
                               <p className="font-semibold text-gray-900 text-sm">{order.vendorOrderNumber}</p>
                               <p className="text-xs text-gray-500">
-                                {order.orderId?.orderNumber} · {order.items?.length || 0} items · ₹{order.totalAmount?.toLocaleString()}
+                                {order.orderId?.orderNumber} · {order.items?.length || 0} items
                               </p>
                             </div>
                           </div>
@@ -284,7 +286,6 @@ export default function InvoicesPage() {
                     <p className="text-xs text-violet-700 font-semibold uppercase tracking-wide mb-1">Selected Order</p>
                     <p className="font-bold text-gray-900 text-sm">{selectedOrder.vendorOrderNumber}</p>
                     <p className="text-xs text-gray-600">{selectedOrder.items?.length || 0} items</p>
-                    <p className="text-sm font-semibold text-gray-900 mt-1">₹{selectedOrder.totalAmount?.toLocaleString()}</p>
                   </div>
                 ) : (
                   <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-3 text-center">
@@ -336,33 +337,26 @@ export default function InvoicesPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-gray-600">Total Invoiced</p>
-            <IndianRupee className="text-blue-600" size={20} />
+            <p className="text-sm text-gray-600">Total Invoices</p>
+            <FileText className="text-blue-600" size={20} />
           </div>
-          <p className="text-3xl font-bold text-gray-900">₹{totalAmount.toLocaleString()}</p>
-          <p className="text-xs text-gray-500 mt-2">{invoices.length} invoices</p>
+          <p className="text-3xl font-bold text-gray-900">{totalCount}</p>
         </div>
 
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-gray-600">Paid Amount</p>
+            <p className="text-sm text-gray-600">Paid</p>
             <CheckCircle className="text-green-600" size={20} />
           </div>
-          <p className="text-3xl font-bold text-green-600">₹{paidAmount.toLocaleString()}</p>
-          <p className="text-xs text-gray-500 mt-2">
-            {invoices.filter(i => i.status === 'paid').length} paid
-          </p>
+          <p className="text-3xl font-bold text-green-600">{paidCount}</p>
         </div>
 
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-gray-600">Pending Amount</p>
+            <p className="text-sm text-gray-600">Pending</p>
             <Clock className="text-violet-600" size={20} />
           </div>
-          <p className="text-3xl font-bold text-violet-600">₹{pendingAmount.toLocaleString()}</p>
-          <p className="text-xs text-gray-500 mt-2">
-            {invoices.filter(i => ['sent', 'overdue'].includes(i.status)).length} pending
-          </p>
+          <p className="text-3xl font-bold text-violet-600">{pendingCount}</p>
         </div>
       </div>
 
@@ -446,7 +440,7 @@ export default function InvoicesPage() {
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
                     <div>
                       <p className="text-xs text-gray-500">Order Number</p>
                       <p className="text-sm font-medium text-gray-900">
@@ -454,58 +448,30 @@ export default function InvoicesPage() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-gray-500">Amount</p>
+                      <p className="text-xs text-gray-500">Issue Date</p>
                       <p className="text-sm font-medium text-gray-900">
-                        ₹{invoice.amount.toLocaleString()}
+                        {format(new Date(invoice.issueDate), 'MMM dd, yyyy')}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-gray-500">Tax</p>
+                      <p className="text-xs text-gray-500">Due Date</p>
                       <p className="text-sm font-medium text-gray-900">
-                        ₹{invoice.taxAmount.toLocaleString()}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500">Total Amount</p>
-                      <p className="text-sm font-medium text-gray-900 text-lg">
-                        ₹{invoice.totalAmount.toLocaleString()}
+                        {format(new Date(invoice.dueDate), 'MMM dd, yyyy')}
                       </p>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4 pt-4 border-t border-gray-200">
-                    <div className="flex items-center gap-2 text-sm">
-                      <Calendar size={16} className="text-gray-400" />
+                  {invoice.paidDate && (
+                    <div className="flex items-center gap-2 text-sm mt-4 pt-4 border-t border-gray-200">
+                      <CheckCircle size={16} className="text-green-600" />
                       <div>
-                        <p className="text-xs text-gray-500">Issue Date</p>
+                        <p className="text-xs text-gray-500">Paid Date</p>
                         <p className="font-medium text-gray-900">
-                          {format(new Date(invoice.issueDate), 'MMM dd, yyyy')}
+                          {format(new Date(invoice.paidDate), 'MMM dd, yyyy')}
                         </p>
                       </div>
                     </div>
-
-                    <div className="flex items-center gap-2 text-sm">
-                      <Clock size={16} className="text-gray-400" />
-                      <div>
-                        <p className="text-xs text-gray-500">Due Date</p>
-                        <p className="font-medium text-gray-900">
-                          {format(new Date(invoice.dueDate), 'MMM dd, yyyy')}
-                        </p>
-                      </div>
-                    </div>
-
-                    {invoice.paidDate && (
-                      <div className="flex items-center gap-2 text-sm">
-                        <CheckCircle size={16} className="text-green-600" />
-                        <div>
-                          <p className="text-xs text-gray-500">Paid Date</p>
-                          <p className="font-medium text-gray-900">
-                            {format(new Date(invoice.paidDate), 'MMM dd, yyyy')}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  )}
 
                   <div className="mt-4 text-sm text-gray-600">
                     <span className="font-medium">Payment Terms:</span> {invoice.paymentTerms}
@@ -513,13 +479,12 @@ export default function InvoicesPage() {
                 </div>
 
                 <div className="ml-4 flex flex-col gap-2">
-                  <button className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors font-medium flex items-center gap-2">
+                  <button
+                    onClick={() => navigate(`/invoices/${invoice._id}`)}
+                    className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors font-medium flex items-center gap-2"
+                  >
                     <Eye size={16} />
                     View
-                  </button>
-                  <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium flex items-center gap-2">
-                    <Download size={16} />
-                    Download
                   </button>
                 </div>
               </div>
