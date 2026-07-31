@@ -1,19 +1,22 @@
 import api from './api';
 
 const vendorInvoiceService = {
-  /**
-   * Create an invoice for a vendor order (dispatched or delivered)
-   */
   createInvoice: async (vendorOrderId: string, data: { paymentTerms: string; notes: string }) => {
     const response = await api.post(`/vendor/orders/${vendorOrderId}/invoice`, data);
     return response.data;
   },
 
-  /**
-   * Get all invoices for this vendor
-   */
   getInvoices: async (filters?: { status?: string }) => {
     const response = await api.get('/vendor/invoices', { params: filters });
+    return response.data;
+  },
+
+  uploadSupplierInvoice: async (invoiceId: string, file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    const response = await api.post(`/bill-parser/parse-and-attach/${invoiceId}`, form, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
     return response.data;
   }
 };
