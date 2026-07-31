@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { TrendingUp, Award, Clock, CheckCircle, AlertCircle } from 'lucide-react';
+import { TrendingUp, Award, Clock, CheckCircle, AlertCircle, Download } from 'lucide-react';
 import orderService from '../services/orderService';
 import { useNotification } from '../hooks/useNotification';
 
@@ -65,6 +65,133 @@ export default function PerformancePage() {
   const perf = data.performance;
   const metrics = data.detailedMetrics;
 
+  const handleExport = () => {
+    if (!data) return;
+    const perf = data.performance;
+    const metrics = data.detailedMetrics;
+    const completionPct = perf.totalOrders > 0 ? ((perf.completedOrders / perf.totalOrders) * 100).toFixed(0) : '0';
+    const pendingOrders = perf.totalOrders - perf.completedOrders - perf.cancelledOrders;
+    const ratingColor = perf.averageRating >= 4.5 ? '#16a34a' : perf.averageRating >= 3.5 ? '#7c3aed' : '#dc2626';
+    const otdColor = perf.onTimeDeliveryRate >= 95 ? '#16a34a' : perf.onTimeDeliveryRate >= 85 ? '#7c3aed' : '#dc2626';
+    const ackPct = Math.min((metrics.avgAcknowledgmentTime || 0) / 120 * 100, 100).toFixed(0);
+    const accPct = Math.min((metrics.avgAcceptanceTime || 0) / 240 * 100, 100).toFixed(0);
+    const fulPct = Math.min((metrics.avgFulfillmentTime || 0) / 14 * 100, 100).toFixed(0);
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Performance Metrics — TradeNXT Vendor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; color: #111827; padding: 32px; }
+    .card { background: #fff; border: 1px solid #f1f5f9; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .section-title { font-size: 15px; font-weight: 700; color: #1f2937; margin-bottom: 16px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 20px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .bar-track { width:100%; background:#e5e7eb; border-radius:9999px; height:8px; overflow:hidden; margin:4px 0; }
+    .bar-fill { height:8px; border-radius:9999px; }
+    @media print { body { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px">
+    <div>
+      <h1 style="font-size:22px;font-weight:800;color:#111827">Performance Metrics</h1>
+      <p style="font-size:13px;color:#6b7280;margin-top:2px">Vendor performance and metrics · TradeNXT</p>
+    </div>
+    <div style="text-align:right;font-size:12px;color:#9ca3af">Exported ${new Date().toLocaleString('en-IN')}</div>
+  </div>
+
+  <div class="grid4">
+    <div class="card" style="text-align:center">
+      <p style="font-size:11px;color:#6b7280;margin-bottom:8px">Average Rating</p>
+      <p style="font-size:32px;font-weight:800;color:${ratingColor}">${perf.averageRating.toFixed(1)}</p>
+      <p style="font-size:11px;color:#9ca3af;margin-top:4px">Out of 5.0</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <p style="font-size:11px;color:#6b7280;margin-bottom:8px">On-Time Delivery</p>
+      <p style="font-size:32px;font-weight:800;color:${otdColor}">${perf.onTimeDeliveryRate.toFixed(1)}%</p>
+      <p style="font-size:11px;color:#9ca3af;margin-top:4px">Delivery Rate</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <p style="font-size:11px;color:#6b7280;margin-bottom:8px">Total Orders</p>
+      <p style="font-size:32px;font-weight:800;color:#1d4ed8">${perf.totalOrders}</p>
+      <p style="font-size:11px;color:#9ca3af;margin-top:4px">All time</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <p style="font-size:11px;color:#6b7280;margin-bottom:8px">Completed Orders</p>
+      <p style="font-size:32px;font-weight:800;color:#111827">${perf.completedOrders}</p>
+      <p style="font-size:11px;color:#9ca3af;margin-top:4px">${completionPct}% completion</p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="section-title">Response Times</div>
+      <div style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <span style="font-size:13px;color:#6b7280">Avg Acknowledgment Time</span>
+          <span style="font-size:13px;font-weight:600">${metrics.avgAcknowledgmentTime ? `${Math.round(metrics.avgAcknowledgmentTime)} min` : 'N/A'}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${ackPct}%;background:#8b5cf6"></div></div>
+        <p style="font-size:11px;color:#9ca3af">Target: 120 minutes</p>
+      </div>
+      <div style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <span style="font-size:13px;color:#6b7280">Avg Acceptance Time</span>
+          <span style="font-size:13px;font-weight:600">${metrics.avgAcceptanceTime ? `${Math.round(metrics.avgAcceptanceTime)} min` : 'N/A'}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${accPct}%;background:#3b82f6"></div></div>
+        <p style="font-size:11px;color:#9ca3af">Target: 240 minutes</p>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <span style="font-size:13px;color:#6b7280">Avg Fulfillment Time</span>
+          <span style="font-size:13px;font-weight:600">${metrics.avgFulfillmentTime ? `${Math.round(metrics.avgFulfillmentTime)} days` : 'N/A'}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${fulPct}%;background:#10b981"></div></div>
+        <p style="font-size:11px;color:#9ca3af">Target: 14 days</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Order Statistics</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#f0fdf4;border-radius:10px;padding:12px 14px">
+          <div><p style="font-size:12px;color:#6b7280">On-Time Deliveries</p><p style="font-size:18px;font-weight:700;color:#111827">${metrics.onTimeDeliveries || 0}</p></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#fef2f2;border-radius:10px;padding:12px 14px">
+          <div><p style="font-size:12px;color:#6b7280">Cancelled Orders</p><p style="font-size:18px;font-weight:700;color:#111827">${perf.cancelledOrders}</p></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#eff6ff;border-radius:10px;padding:12px 14px">
+          <div><p style="font-size:12px;color:#6b7280">Pending Orders</p><p style="font-size:18px;font-weight:700;color:#111827">${pendingOrders}</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="background:#f5f3ff;border:1px solid #ddd6fe">
+    <div class="section-title" style="color:#5b21b6">Performance Tips</div>
+    <ul style="list-style:none;display:flex;flex-direction:column;gap:8px">
+      <li style="display:flex;gap:8px;font-size:13px;color:#374151"><span style="color:#7c3aed;font-weight:700">&bull;</span>Acknowledge orders within 2 hours to maintain good SLA compliance</li>
+      <li style="display:flex;gap:8px;font-size:13px;color:#374151"><span style="color:#7c3aed;font-weight:700">&bull;</span>Accept or reject orders within 4 hours of acknowledgment</li>
+      <li style="display:flex;gap:8px;font-size:13px;color:#374151"><span style="color:#7c3aed;font-weight:700">&bull;</span>Maintain on-time delivery rate above 95% for better ratings</li>
+      <li style="display:flex;gap:8px;font-size:13px;color:#374151"><span style="color:#7c3aed;font-weight:700">&bull;</span>Upload all required documents promptly to avoid delays</li>
+    </ul>
+  </div>
+
+</body>
+</html>`;
+
+    const blob = new Blob([html], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `performance-metrics-${new Date().toISOString().split('T')[0]}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const getRatingColor = (rating: number) => {
     if (rating >= 4.5) return 'text-green-600';
     if (rating >= 3.5) return 'text-violet-600';
@@ -82,8 +209,19 @@ export default function PerformancePage() {
       {NotificationBanner}
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Performance Metrics</h1>
-        <p className="text-gray-600 mt-1">Track your vendor performance and metrics</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Performance Metrics</h1>
+            <p className="text-gray-600 mt-1">Track your vendor performance and metrics</p>
+          </div>
+          <button
+            onClick={handleExport}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white hover:opacity-90 transition-opacity"
+            style={{ background: 'linear-gradient(135deg,#7c3aed,#4f46e5)' }}
+          >
+            <Download className="w-4 h-4" /> Export
+          </button>
+        </div>
       </div>
 
       {/* Key Metrics */}

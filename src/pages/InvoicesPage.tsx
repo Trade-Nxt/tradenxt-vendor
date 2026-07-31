@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, FileText, Eye, CheckCircle, Clock, AlertCircle, Plus, ChevronUp } from 'lucide-react';
+import { Search, FileText, Eye, CheckCircle, Clock, AlertCircle, Plus, ChevronUp, ChevronLeft, ChevronRight } from 'lucide-react';
 import { format } from 'date-fns';
 import { useNotification } from '../hooks/useNotification';
 import invoiceService from '../services/invoiceService';
@@ -18,10 +18,11 @@ interface Invoice {
   amount: number;
   taxAmount: number;
   totalAmount: number;
-  status: 'draft' | 'sent' | 'paid' | 'overdue' | 'cancelled';
+  status: 'draft' | 'sent' | 'paid' | 'overdue' | 'settled' | 'cancelled';
   issueDate: string;
   dueDate: string;
   paidDate?: string;
+  paidAt?: string;
   items: Array<{
     description: string;
     quantity: number;
@@ -40,6 +41,8 @@ export default function InvoicesPage() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('all');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 10;
 
   // Create invoice section state
   const [showCreateSection, setShowCreateSection] = useState(false);
@@ -53,15 +56,18 @@ export default function InvoicesPage() {
 
   useEffect(() => {
     fetchInvoices();
-  }, [activeTab, search]);
+    setPage(1);
+  }, [search]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [activeTab]);
 
   const fetchInvoices = async () => {
     try {
       setLoading(true);
-      const filters: any = {};
-      if (activeTab !== 'all') filters.status = activeTab;
 
-      const response = await invoiceService.getInvoices(filters);
+      const response = await invoiceService.getInvoices({});
       const raw: any[] = response.data || [];
       const normalized = raw.map(inv => ({
         ...inv,
@@ -132,7 +138,8 @@ export default function InvoicesPage() {
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'paid': return <CheckCircle className="text-green-600" size={20} />;
+      case 'paid':
+      case 'settled': return <CheckCircle className="text-green-600" size={20} />;
       case 'sent': return <Clock className="text-blue-600" size={20} />;
       case 'overdue': return <AlertCircle className="text-red-600" size={20} />;
       default: return <FileText className="text-gray-600" size={20} />;
@@ -143,11 +150,22 @@ export default function InvoicesPage() {
     const colors: Record<string, string> = {
       draft: 'bg-gray-100 text-gray-800',
       sent: 'bg-blue-100 text-blue-800',
-      paid: 'bg-green-100 text-green-800',
+      paid: 'bg-gray-100 text-gray-800',
       overdue: 'bg-red-100 text-red-800',
+      settled: 'bg-green-100 text-green-800',
       cancelled: 'bg-gray-100 text-gray-800'
     };
     return colors[status] || 'bg-gray-100 text-gray-800';
+  };
+
+  const getStatusLabel = (status: string) => {
+    const labels: Record<string, string> = {
+      sent: 'SENT',
+      overdue: 'OVERDUE',
+      settled: 'SETTLED',
+      cancelled: 'CANCELLED',
+    };
+    return labels[status] || status.toUpperCase();
   };
 
   const filteredInvoices = activeTab === 'all'
@@ -161,16 +179,18 @@ export default function InvoicesPage() {
       )
     : filteredInvoices;
 
+  const totalPages = Math.ceil(searchedInvoices.length / PAGE_SIZE);
+  const pagedInvoices = searchedInvoices.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
   const tabs = [
     { id: 'all', label: 'All', count: invoices.length },
-    { id: 'draft', label: 'Draft', count: invoices.filter(i => i.status === 'draft').length },
     { id: 'sent', label: 'Sent', count: invoices.filter(i => i.status === 'sent').length },
-    { id: 'paid', label: 'Paid', count: invoices.filter(i => i.status === 'paid').length },
-    { id: 'overdue', label: 'Overdue', count: invoices.filter(i => i.status === 'overdue').length }
+    { id: 'overdue', label: 'Overdue', count: invoices.filter(i => i.status === 'overdue').length },
+    { id: 'settled', label: 'Settled', count: invoices.filter(i => i.status === 'settled').length },
   ];
 
   const totalCount = invoices.length;
-  const paidCount = invoices.filter(i => i.status === 'paid').length;
+  const settledCount = invoices.filter(i => i.status === 'settled').length;
   const pendingCount = invoices.filter(i => ['sent', 'overdue'].includes(i.status)).length;
 
   return (
@@ -345,10 +365,10 @@ export default function InvoicesPage() {
 
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-gray-600">Paid</p>
+            <p className="text-sm text-gray-600">Settled</p>
             <CheckCircle className="text-green-600" size={20} />
           </div>
-          <p className="text-3xl font-bold text-green-600">{paidCount}</p>
+          <p className="text-3xl font-bold text-green-600">{settledCount}</p>
         </div>
 
         <div className="bg-white rounded-lg shadow p-6">
@@ -416,7 +436,7 @@ export default function InvoicesPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {searchedInvoices.map((invoice) => (
+          {pagedInvoices.map((invoice) => (
             <div
               key={invoice._id}
               className="bg-white rounded-lg shadow hover:shadow-md transition-shadow p-6"
@@ -431,7 +451,7 @@ export default function InvoicesPage() {
                       {invoice.invoiceNumber}
                     </h3>
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(invoice.status)}`}>
-                      {invoice.status.toUpperCase()}
+                      {getStatusLabel(invoice.status)}
                     </span>
                     {(invoice as any).isVendorInvoice && (
                       <span className="px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
@@ -461,13 +481,13 @@ export default function InvoicesPage() {
                     </div>
                   </div>
 
-                  {invoice.paidDate && (
+                  {(invoice.paidDate || (invoice as any).paidAt) && (
                     <div className="flex items-center gap-2 text-sm mt-4 pt-4 border-t border-gray-200">
                       <CheckCircle size={16} className="text-green-600" />
                       <div>
-                        <p className="text-xs text-gray-500">Paid Date</p>
+                        <p className="text-xs text-gray-500">{invoice.status === 'settled' ? 'Settled Date' : 'Paid Date'}</p>
                         <p className="font-medium text-gray-900">
-                          {format(new Date(invoice.paidDate), 'MMM dd, yyyy')}
+                          {format(new Date((invoice.paidDate || (invoice as any).paidAt)!), 'MMM dd, yyyy')}
                         </p>
                       </div>
                     </div>
@@ -490,6 +510,51 @@ export default function InvoicesPage() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between mt-6 bg-white rounded-lg shadow px-4 py-3">
+          <p className="text-sm text-gray-600">
+            Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, searchedInvoices.length)} of {searchedInvoices.length}
+          </p>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => setPage(p => Math.max(1, p - 1))}
+              disabled={page === 1}
+              className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            {Array.from({ length: totalPages }, (_, i) => i + 1)
+              .filter(n => n === 1 || n === totalPages || Math.abs(n - page) <= 1)
+              .reduce<(number | '...')[]>((acc, n, i, arr) => {
+                if (i > 0 && n - (arr[i - 1] as number) > 1) acc.push('...');
+                acc.push(n);
+                return acc;
+              }, [])
+              .map((n, i) => n === '...' ? (
+                <span key={`ellipsis-${i}`} className="px-2 text-gray-400 text-sm">...</span>
+              ) : (
+                <button
+                  key={n}
+                  onClick={() => setPage(n as number)}
+                  className={`w-8 h-8 rounded-lg text-sm font-medium ${
+                    page === n ? 'bg-violet-600 text-white' : 'hover:bg-gray-100 text-gray-700'
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
+            <button
+              onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+              disabled={page === totalPages}
+              className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
         </div>
       )}
     </div>

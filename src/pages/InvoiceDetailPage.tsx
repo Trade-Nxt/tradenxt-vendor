@@ -47,9 +47,14 @@ export default function InvoiceDetailPage() {
   const statusColor: Record<string, string> = {
     draft: 'bg-gray-100 text-gray-800',
     sent: 'bg-blue-100 text-blue-800',
-    paid: 'bg-green-100 text-green-800',
+    paid: 'bg-gray-100 text-gray-800',
     overdue: 'bg-red-100 text-red-800',
+    settled: 'bg-green-100 text-green-800',
     cancelled: 'bg-gray-100 text-gray-800',
+  };
+
+  const statusLabel: Record<string, string> = {
+    sent: 'SENT', overdue: 'OVERDUE', settled: 'SETTLED', cancelled: 'CANCELLED',
   };
 
   const issueDate = invoice.issueDate || invoice.invoiceDate || invoice.createdAt;
@@ -75,7 +80,7 @@ export default function InvoiceDetailPage() {
             <p className="text-2xl font-bold text-gray-800">Invoice</p>
             <p className="text-xl font-extrabold text-gray-900 mt-1">{invoice.invoiceNumber}</p>
             <span className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-semibold ${statusColor[invoice.status] || 'bg-gray-100 text-gray-800'}`}>
-              {invoice.status?.toUpperCase()}
+              {statusLabel[invoice.status] || invoice.status?.toUpperCase()}
             </span>
           </div>
         </div>
@@ -107,11 +112,11 @@ export default function InvoiceDetailPage() {
             </div>
           </div>
 
-          {invoice.paidDate && (
+          {(invoice.paidDate || invoice.paidAt) && (
             <div className="flex items-center gap-2 mb-6 bg-green-50 border border-green-200 rounded-lg px-4 py-3">
               <CheckCircle size={16} className="text-green-600" />
               <p className="text-sm font-medium text-green-800">
-                Paid on {format(new Date(invoice.paidDate), 'MMM dd, yyyy')}
+                {invoice.status === 'settled' ? 'Settled on' : 'Paid on'} {format(new Date(invoice.paidDate || invoice.paidAt), 'MMM dd, yyyy')}
               </p>
             </div>
           )}

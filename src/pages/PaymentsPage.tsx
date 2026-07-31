@@ -69,7 +69,7 @@ function SettlementsTab({ notify }: { notify: any }) {
   const fetchPayments = async () => {
     setLoading(true);
     try {
-      const params: any = { limit: 50 };
+      const params: any = { limit: 200 };
       if (filter) params.status = filter;
       const res = await api.get('/payments/my-settlements', { params });
       setPayments(res.data.data || []);
@@ -132,7 +132,7 @@ function SettlementsTab({ notify }: { notify: any }) {
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  {['Order', 'Your Price', 'Platform Fee', 'Net Payable', 'Settlement Date', 'Status'].map(h => (
+                  {['Order', 'Your Price', 'Platform Fee', 'Net Payable', 'Settlement Date', 'Settlement ID', 'Status'].map(h => (
                     <th key={h} className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{h}</th>
                   ))}
                 </tr>
@@ -147,6 +147,7 @@ function SettlementsTab({ notify }: { notify: any }) {
                     <td className="px-4 py-3 text-sm text-gray-600">
                       {p.settlementDate ? format(new Date(p.settlementDate), 'dd MMM yyyy') : '—'}
                     </td>
+                    <td className="px-4 py-3 text-sm font-mono text-gray-500">{p.settlementNumber || '—'}</td>
                     <td className="px-4 py-3"><SettlementBadge status={p.status} /></td>
                   </tr>
                 ))}

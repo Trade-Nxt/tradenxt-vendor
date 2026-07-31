@@ -91,8 +91,8 @@ export default function VendorWalletPage() {
               {transactions.map((txn: any, i: number) => (
                 <div key={txn._id} className={`px-5 py-4 flex items-center justify-between ${i > 0 ? 'border-t border-gray-100' : ''}`}>
                   <div className="flex items-center gap-3">
-                    <div className={`w-9 h-9 rounded-full flex items-center justify-center ${txn.type === 'credit' ? 'bg-green-100' : txn.type === 'withdrawal' ? 'bg-red-100' : 'bg-blue-100'}`}>
-                      {txn.type === 'credit' ? <ArrowDownToLine className="w-4 h-4 text-green-600" /> : <ArrowUpFromLine className="w-4 h-4 text-red-600" />}
+                    <div className={`w-9 h-9 rounded-full flex items-center justify-center ${txn.type === 'credit' ? 'bg-green-100' : txn.type === 'hold' ? 'bg-amber-100' : 'bg-red-100'}`}>
+                      {txn.type === 'credit' ? <ArrowDownToLine className="w-4 h-4 text-green-600" /> : txn.type === 'hold' ? <Clock className="w-4 h-4 text-amber-600" /> : <ArrowUpFromLine className="w-4 h-4 text-red-600" />}
                     </div>
                     <div>
                       <p className="text-sm font-medium text-gray-900">{txn.description}</p>
