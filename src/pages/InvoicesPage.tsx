@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, FileText, Eye, CheckCircle, Clock, AlertCircle, Plus, ChevronUp, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, FileText, Eye, CheckCircle, Clock, AlertCircle, Plus, ChevronUp, Upload, ScanLine, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { format } from 'date-fns';
 import { useNotification } from '../hooks/useNotification';
 import invoiceService from '../services/invoiceService';
@@ -32,7 +32,25 @@ interface Invoice {
   }>;
   paymentTerms: string;
   notes?: string;
+  supplierInvoiceFileUrl?: string;
+  threeWayMatch?: {
+    status: string;
+    matchScore?: number;
+    flags?: Array<{ severity: string }>;
+  };
 }
+
+const MATCH_BADGE: Record<string, string> = {
+  matched:        'bg-green-100 text-green-800',
+  approved:       'bg-green-100 text-green-800',
+  partial:        'bg-yellow-100 text-yellow-800',
+  pending_review: 'bg-orange-100 text-orange-800',
+  mismatched:     'bg-red-100 text-red-800',
+  rejected:       'bg-red-100 text-red-800',
+  pending:        'bg-gray-100 text-gray-500',
+};
+
+const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 
 export default function InvoicesPage() {
   const navigate = useNavigate();
@@ -41,6 +59,12 @@ export default function InvoicesPage() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('all');
   const [search, setSearch] = useState('');
+
+  // Upload modal state
+  const [uploadModalInvoiceId, setUploadModalInvoiceId] = useState<string | null>(null);
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const uploadFileRef = useRef<HTMLInputElement>(null);
   const [page, setPage] = useState(1);
   const PAGE_SIZE = 10;
 
@@ -74,7 +98,10 @@ export default function InvoicesPage() {
         issueDate:   inv.issueDate   || inv.invoiceDate  || inv.createdAt,
         taxAmount:   inv.taxAmount   ?? inv.totals?.gstTotal ?? 0,
         totalAmount: inv.totalAmount ?? inv.totals?.grandTotal ?? inv.amount ?? 0,
-        vendorOrderId: inv.vendorOrderId || { vendorOrderNumber: inv.orderId?.orderNumber || 'N/A', _id: null },
+        // vendorOrderId: prefer populated object, fall back to synthetic
+        vendorOrderId: (inv.vendorOrderId && typeof inv.vendorOrderId === 'object' && inv.vendorOrderId.vendorOrderNumber)
+          ? inv.vendorOrderId
+          : { vendorOrderNumber: inv.orderId?.orderNumber || 'N/A', _id: null },
       }));
       setInvoices(normalized);
     } catch (error: any) {
@@ -135,6 +162,40 @@ export default function InvoicesPage() {
         o.orderId?.orderNumber?.toLowerCase().includes(orderSearch.toLowerCase())
       )
     : eligibleOrders;
+
+  const openUploadModal = (invoiceId: string) => {
+    setUploadModalInvoiceId(invoiceId);
+    setUploadFile(null);
+  };
+
+  const closeUploadModal = () => {
+    setUploadModalInvoiceId(null);
+    setUploadFile(null);
+    if (uploadFileRef.current) uploadFileRef.current.value = '';
+  };
+
+  const handleUploadFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!ACCEPTED_TYPES.includes(file.type)) { notify.error('Only JPEG, PNG, WEBP, or PDF accepted'); return; }
+    if (file.size > 10 * 1024 * 1024) { notify.error('File must be under 10 MB'); return; }
+    setUploadFile(file);
+  };
+
+  const handleUploadSubmit = async () => {
+    if (!uploadFile || !uploadModalInvoiceId) return;
+    setUploading(true);
+    try {
+      await vendorInvoiceService.uploadSupplierInvoice(uploadModalInvoiceId, uploadFile);
+      notify.success('Supplier invoice uploaded and matched!');
+      closeUploadModal();
+      fetchInvoices();
+    } catch (err: any) {
+      notify.error(err.response?.data?.message || 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -205,17 +266,27 @@ export default function InvoicesPage() {
           </h1>
           <p className="text-gray-600 mt-1">Manage your invoices and payments</p>
         </div>
-        <button
-          onClick={handleToggleCreate}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors font-medium text-sm ${
-            showCreateSection
-              ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-              : 'bg-violet-600 text-white hover:bg-violet-700'
-          }`}
-        >
-          {showCreateSection ? <ChevronUp size={18} /> : <Plus size={18} />}
-          {showCreateSection ? 'Hide' : 'Create Invoice'}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => notify.success('Select an invoice below and click its Upload button to scan a supplier invoice.')}
+            title="Upload supplier invoice"
+            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50 transition-colors text-sm font-medium"
+          >
+            <ScanLine size={18} />
+            Scan Invoice
+          </button>
+          <button
+            onClick={handleToggleCreate}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors font-medium text-sm ${
+              showCreateSection
+                ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                : 'bg-violet-600 text-white hover:bg-violet-700'
+            }`}
+          >
+            {showCreateSection ? <ChevronUp size={18} /> : <Plus size={18} />}
+            {showCreateSection ? 'Hide' : 'Create Invoice'}
+          </button>
+        </div>
       </div>
 
       {/* ── CREATE INVOICE SECTION (collapsible) ── */}
@@ -443,7 +514,7 @@ export default function InvoicesPage() {
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
+                  <div className="flex items-center gap-3 mb-2 flex-wrap">
                     <img src={procuraiLogo} alt="ProcurAI" className="h-7 w-auto object-contain" />
                     <div className="w-px h-5 bg-gray-200" />
                     {getStatusIcon(invoice.status)}
@@ -453,9 +524,22 @@ export default function InvoicesPage() {
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(invoice.status)}`}>
                       {getStatusLabel(invoice.status)}
                     </span>
-                    {(invoice as any).isVendorInvoice && (
-                      <span className="px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
-                        Vendor Invoice
+                    {/* 3-Way Match badge */}
+                    {invoice.threeWayMatch?.status && invoice.threeWayMatch.status !== 'pending' && (
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${MATCH_BADGE[invoice.threeWayMatch.status] || 'bg-gray-100 text-gray-600'}`}>
+                        3WM: {invoice.threeWayMatch.status.replace('_', ' ').toUpperCase()}
+                      </span>
+                    )}
+                    {/* Verified tick — only when clean match or admin-approved */}
+                    {((invoice.threeWayMatch?.status === 'matched' && !(invoice.threeWayMatch?.flags?.length)) || invoice.threeWayMatch?.status === 'approved') && (
+                      <span title="Verified" className="flex items-center gap-1 text-green-700 text-xs font-semibold">
+                        <CheckCircle size={15} className="text-green-600" /> Verified
+                      </span>
+                    )}
+                    {/* Flag count */}
+                    {(invoice.threeWayMatch?.flags?.length ?? 0) > 0 && (
+                      <span className="flex items-center gap-1 text-xs text-orange-700 bg-orange-50 px-2 py-0.5 rounded-full">
+                        ⚑ {invoice.threeWayMatch!.flags!.length} flag{invoice.threeWayMatch!.flags!.length > 1 ? 's' : ''}
                       </span>
                     )}
                   </div>
@@ -506,10 +590,77 @@ export default function InvoicesPage() {
                     <Eye size={16} />
                     View
                   </button>
+                  {!invoice.supplierInvoiceFileUrl ? (
+                    <button
+                      onClick={() => openUploadModal(invoice._id)}
+                      title="Upload supplier invoice"
+                      className="px-4 py-2 border border-violet-300 text-violet-700 rounded-lg hover:bg-violet-50 transition-colors font-medium flex items-center gap-2 text-sm"
+                    >
+                      <Upload size={15} />
+                      Upload
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => openUploadModal(invoice._id)}
+                      title="Re-upload supplier invoice"
+                      className="px-4 py-2 border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors font-medium flex items-center gap-2 text-sm"
+                    >
+                      <Upload size={15} />
+                      Re-upload
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
           ))}
+        </div>
+      )}
+      {/* ── Upload Modal ─────────────────────────────────────────────────── */}
+      {uploadModalInvoiceId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-md mx-4 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+                <Upload size={18} className="text-violet-600" />
+                Upload Supplier Invoice
+              </h3>
+              <button onClick={closeUploadModal} className="text-gray-400 hover:text-gray-600">
+                <X size={20} />
+              </button>
+            </div>
+            <p className="text-sm text-gray-500 mb-4">
+              Upload your supplier invoice (PDF, JPEG, PNG, WEBP — max 10 MB). It will be parsed and matched automatically.
+            </p>
+            <label className="flex items-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-violet-400 transition-colors mb-4">
+              <FileText size={16} className="text-gray-400 flex-shrink-0" />
+              <span className="text-sm text-gray-500 truncate">
+                {uploadFile ? uploadFile.name : 'Choose file...'}
+              </span>
+              <input
+                ref={uploadFileRef}
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp,.pdf"
+                className="hidden"
+                onChange={handleUploadFileChange}
+              />
+            </label>
+            <div className="flex gap-3">
+              <button
+                onClick={closeUploadModal}
+                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleUploadSubmit}
+                disabled={!uploadFile || uploading}
+                className="flex-1 px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                <Upload size={15} />
+                {uploading ? 'Uploading...' : 'Upload & Match'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
