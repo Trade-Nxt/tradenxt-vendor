@@ -56,7 +56,6 @@ function App() {
     const tokenFromUrl = params.get('token');
     if (tokenFromUrl) {
       localStorage.setItem('vendor_token', tokenFromUrl);
-      // Parse user from URL (base64 encoded)
       const userParam = params.get('user');
       let userData = null;
       if (userParam) {
@@ -67,12 +66,16 @@ function App() {
         isAuthenticated: true,
         ...(userData ? { user: userData } : {})
       });
-      window.history.replaceState({}, document.title, window.location.pathname);
+      // Clean URL then navigate to dashboard
+      window.history.replaceState({}, document.title, '/dashboard');
+      window.location.replace('/dashboard');
     }
   }, []);
 
-  // Validate token on app load — clear stale tokens silently
+  // Validate token on app load — only if already authenticated and no token in URL
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('token')) return; // skip — token ingestion handles this
     if (isAuthenticated) {
       api.get('/auth/me').catch((err) => {
         if (err.response?.status === 401) {

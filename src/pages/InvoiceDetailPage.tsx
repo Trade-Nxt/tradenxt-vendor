@@ -163,10 +163,6 @@ export default function InvoiceDetailPage() {
     sent: 'SENT', overdue: 'OVERDUE', settled: 'SETTLED', cancelled: 'CANCELLED',
   };
 
-  const statusLabel: Record<string, string> = {
-    sent: 'SENT', overdue: 'OVERDUE', settled: 'SETTLED', cancelled: 'CANCELLED',
-  };
-
   const issueDate    = invoice.issueDate || invoice.invoiceDate || invoice.createdAt;
   const orderNumber  = invoice.vendorOrderId?.vendorOrderNumber || invoice.orderId?.orderNumber || 'N/A';
   const items        = invoice.items || [];
