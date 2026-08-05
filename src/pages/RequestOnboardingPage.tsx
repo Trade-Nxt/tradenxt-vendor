@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -101,8 +101,6 @@ export default function RequestOnboardingPage() {
   const [submittedCode, setSubmittedCode] = useState('');
   const [submitError, setSubmitError] = useState('');
   const [open, setOpen] = useState({ company: true, contact: true, address: true, additional: true });
-  const [clients, setClients] = useState<{ _id: string; companyName: string; isActive?: boolean; byvEnabled?: boolean }[]>([]);
-  const [ownerClientId, setOwnerClientId] = useState('');
 
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
@@ -115,21 +113,10 @@ export default function RequestOnboardingPage() {
     },
   });
 
-  useEffect(() => {
-    axios.get(`${API_BASE}/customers/public-list`)
-      .then(r => setClients(r.data?.data || []))
-      .catch(() => setClients([]));
-  }, []);
-
-
   const toggle = (k: keyof typeof open) => setOpen(p => ({ ...p, [k]: !p[k] }));
 
   const onSubmit = async (data: any) => {
     setSubmitError('');
-    if (!ownerClientId) {
-      setSubmitError('Please select a client before submitting.');
-      return;
-    }
     try {
       const payload = {
         companyInfo:      data.companyInfo,
@@ -138,7 +125,7 @@ export default function RequestOnboardingPage() {
         categories:       [],
         customCategories: '',
         additionalInfo:   data.additionalInfo,
-        ownerClientId:    ownerClientId || null,
+        ownerClientId:    null,
       };
       const res = await axios.post(`${API_BASE}/vendor-requests`, payload);
       setSubmittedEmail(data.contactDetails.email);
@@ -191,46 +178,6 @@ export default function RequestOnboardingPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
 
-          {/* Client Association */}
-          <div className="bg-white rounded-xl shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-3 mb-4">Client Association</h2>
-            <p className="text-sm text-gray-500 mb-4">
-              Select the client you are applying to onboard as a vendor for.
-            </p>
-            <FieldWrap label="Client" required>
-              <select
-                value={ownerClientId}
-                onChange={e => setOwnerClientId(e.target.value)}
-                className={inputCls}
-                required
-              >
-                <option value="">-- Select a Client --</option>
-                {clients.filter(c => c.isActive !== false).map(c => (
-                  <option key={c._id} value={c._id}>{c.companyName}</option>
-                ))}
-              </select>
-            </FieldWrap>
-            {ownerClientId && (() => {
-              const selected = clients.find(c => c._id === ownerClientId);
-              if (selected?.byvEnabled) {
-                return (
-                  <div className="mt-3 bg-purple-50 border border-purple-200 rounded-lg px-4 py-3">
-                    <p className="text-sm text-purple-800 font-medium">Your request will be reviewed by {selected.companyName}'s team.</p>
-                    <p className="text-xs text-purple-600 mt-1">Once approved, you'll receive portal credentials from the client's admin.</p>
-                  </div>
-                );
-              } else {
-                return (
-                  <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
-                    <p className="text-sm text-blue-800 font-medium">Your request will be reviewed by the TradeNXT ™ team.</p>
-                    <p className="text-xs text-blue-600 mt-1">Once approved, you'll receive portal credentials within 2–3 business days.</p>
-                  </div>
-                );
-              }
-            })()}
-          </div>
-
-          {/* Section 1 — Company Information */}
           <div className="bg-white rounded-xl shadow-sm p-6">
             <SectionHeader title="Company Information" open={open.company} onToggle={() => toggle('company')} required />
             {open.company && (
