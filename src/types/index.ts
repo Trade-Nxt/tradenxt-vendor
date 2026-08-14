@@ -7,6 +7,8 @@ export interface VendorUser {
   role: string;
   vendorId: string;
   isActive: boolean;
+  vendorHandle?: string | null;
+  logoUrl?: string | null;
   profileImage?: string | null;
 }
 

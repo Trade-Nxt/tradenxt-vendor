@@ -47,17 +47,18 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function App() {
+function App({ basename = '' }: { basename?: string }) {
   const { isAuthenticated, logout } = useAuthStore();
 
   // Ingest token from URL when arriving from tradenxt-login
+  // NOTE: main.tsx already wrote to vendor-auth-storage before React rendered.
+  // This useEffect syncs the in-memory Zustand store and redirects.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tokenFromUrl = params.get('token');
     if (tokenFromUrl) {
-      localStorage.setItem('vendor_token', tokenFromUrl);
       const userParam = params.get('user');
-      let userData = null;
+      let userData: any = null;
       if (userParam) {
         try { userData = JSON.parse(atob(userParam)); } catch {}
       }
@@ -66,9 +67,11 @@ function App() {
         isAuthenticated: true,
         ...(userData ? { user: userData } : {})
       });
-      // Clean URL then navigate to dashboard
-      window.history.replaceState({}, document.title, '/dashboard');
-      window.location.replace('/dashboard');
+      // Redirect to /{vendorHandle}/dashboard — strip query params, preserve pathname
+      const handle = userData?.vendorHandle;
+      const dashPath = handle ? `/${handle}/dashboard` : '/dashboard';
+      window.history.replaceState({}, document.title, dashPath);
+      window.location.replace(dashPath);
     }
   }, []);
 
@@ -85,7 +88,7 @@ function App() {
     }
   }, []);
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <Routes>
         {/* Public Routes */}
         <Route

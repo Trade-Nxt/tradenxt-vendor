@@ -163,6 +163,15 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             {/* Right actions */}
             <div className="flex items-center gap-3">
 
+              {/* Vendor logo */}
+              {user?.logoUrl && (
+                <img
+                  src={user.logoUrl}
+                  alt={user.firstName}
+                  style={{ height: 32, width: 'auto', maxWidth: 120, objectFit: 'contain' }}
+                />
+              )}
+
               {/* Notification bell */}
               <button
                 onClick={() => navigate('/notifications')}
