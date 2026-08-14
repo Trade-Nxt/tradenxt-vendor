@@ -29,7 +29,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   
   if (!isAuthenticated) {
     const loginUrl = import.meta.env.VITE_LOGIN_URL || 'http://localhost:5175';
-    window.location.href = `${loginUrl}?tab=vendor`;
+    window.location.href = `${loginUrl}/vendor-login`;
     return null;
   }
   

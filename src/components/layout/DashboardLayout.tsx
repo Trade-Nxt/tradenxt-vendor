@@ -56,8 +56,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: 'Profile',         href: '/profile',         icon: User },
   ];
 
-  const LOGIN_URL = import.meta.env.VITE_LOGIN_URL || 'http://localhost:5175';
-  const handleLogout = () => { logout(); window.location.href = LOGIN_URL; };
+const handleLogout = () => { logout(); };
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + '/');
 
   const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`;

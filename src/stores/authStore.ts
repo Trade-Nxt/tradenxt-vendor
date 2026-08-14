@@ -51,7 +51,7 @@ export const useAuthStore = create<AuthState>()(
           isAuthenticated: false,
         });
         const loginUrl = import.meta.env.VITE_LOGIN_URL || 'http://localhost:5175';
-        window.location.href = `${loginUrl}?tab=vendor`;
+        window.location.href = `${loginUrl}/vendor-login`;
       },
 
       setUser: (user: VendorUser) => {
